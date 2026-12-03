@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Mountain, Flag, Mail, Search, CalendarDays, Maximize2, ChevronLeft, ChevronRight, MessageCircle, Star, Reply, Ellipsis, MoreHorizontal, Send, Plus, Target, Route, Globe, Briefcase, Gift, BookOpen, Dumbbell, Package, ListTodo, Clock, X, ExternalLink, ArrowRight, LockKeyhole, PanelRightClose, Check, CheckCircle, Menu, Archive, Trash2, Bell, Paperclip, CalendarPlus, Inbox, Compass, ShoppingBag, MapPin, Users, Sparkles, Settings, UserRound, Filter, Video } from "lucide-react";
 const mailSeed = [
   {id:1,from:"Mountain Mail",subject:"Welcome to Mountain Mail",preview:"Your space for communication, organization and progress.",body:"Welcome to Mountain Mail! This is a sample message, not a real email. Explore the design while secure accounts and mailboxes are being developed.",date:"9:12 AM",unread:true,important:true},
