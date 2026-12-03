@@ -32,7 +32,7 @@ const internetLinks=[
   {name:"Facebook",detail:"Social platform",url:"https://www.facebook.com"},
   {name:"LinkedIn",detail:"Professional network",url:"https://www.linkedin.com"},
   {name:"YouTube",detail:"Videos and learning",url:"https://www.youtube.com"},
-  {name:"Mesa Business",detail:"Business sign-in and registration",url:"https://mesatechnologies.biz"}
+  {name:"Mesa Business",detail:"Business sign-in and registration",url:"https://mesatechnologies.biz/home"}
 ];
 const calendarDemo=[
   {day:"Thu",date:"3",events:[["9:00 AM","Morning walk","mint"],["2:00 PM","Reading session","lilac"]]},
