@@ -75,7 +75,7 @@ export default function App(){
  const [birthDate,setBirthDate]=useState("");
  const [ageError,setAgeError]=useState("");
  const [interests,setInterests]=useState([]);
- const [sponsorOptIn,setSponsorOptIn]=useState(false);
+ const [sponsorOptIn,setSponsorOptIn]=useState(true);
  const [promoAcknowledged,setPromoAcknowledged]=useState(false);
  const unread=messages.filter(m=>m.unread).length;
  const favorites=messages.filter(m=>m.favorite);
@@ -85,7 +85,7 @@ export default function App(){
  const patch=(id,updates)=>save(messages.map(m=>m.id===id?{...m,...updates}:m));
  const go=p=>{setPage(p);setMenuFor(null);setSelected(null)};
  const eligible=()=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)){setAgeError("Enter a valid date of birth to continue.");return false;}const [y,m,d]=birthDate.split("-").map(Number);const now=new Date();const dt=new Date(y,m-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==d||dt>now){setAgeError("Enter a valid date of birth.");return false;}const age=now.getFullYear()-y-(now.getMonth()+1<m||(now.getMonth()+1===m&&now.getDate()<d)?1:0);if(age<18){setAgeError("Mountain Mail registration is available only to adults age 18 or older.");return false;}setAgeError("");return true;};
- const showSignup=()=>{setSignupStep("age");setBirthDate("");setAgeError("");setInterests([]);setSponsorOptIn(false);setPromoAcknowledged(false);setAuthPreview(true)};
+ const showSignup=()=>{setSignupStep("age");setBirthDate("");setAgeError("");setInterests([]);setSponsorOptIn(true);setPromoAcknowledged(false);setAuthPreview(true)};
  const openMessage=m=>{setSelected(m);if(m.unread)patch(m.id,{unread:false});setMenuFor(null)};
  const openCompose=(reply=null)=>{setDraft({to:reply?.from||"",subject:reply?"Re: "+reply.subject:"",body:""});setCompose(true);setMenuFor(null)};
  const openTool=title=>{if(previewPlan==="business"&&title==="Au Messenger")return;if(["Goals","Journey","Internet"].includes(title)){go(title)}else{go(title);setNotice(title+" is a planned feature preview.")}};
