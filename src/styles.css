@@ -42,3 +42,20 @@
 .landing-footnote{text-align:center;color:#777797;font-size:12px;padding:4px 10px 24px}
 @media(max-width:960px){.landing-navlinks{gap:10px}.landing-navlinks button{font-size:12px}.landing-auth{gap:9px}.outline-button,.light-button{padding:9px 13px}.landing-hero-copy{width:68%}.landing-hero{background-position:60% center}.landing-feature{flex-direction:column;align-items:flex-start}.landing-feature strong{font-size:15px}}
 @media(max-width:720px){.header-greeting{display:none}.landing-nav{height:66px;padding:0 15px}.landing-mesa{font-size:15px}.landing-navlinks{display:none}.landing-auth{gap:7px}.outline-button,.light-button{font-size:11px;padding:9px}.landing-hero{min-height:695px;align-items:flex-start;padding:38px 20px;background-position:58% bottom;background-size:auto 76%;background-color:#f5f8ff}.landing-hero::before{background:linear-gradient(180deg,#f9fbfff8 0%,#f9fbfff5 35%,#f9fbff65 54%,transparent 80%)}.landing-hero-copy{width:100%;padding:0}.landing-hero h1{font-size:clamp(42px,11vw,72px)}.landing-subbrand{margin:8px 0 20px;font-size:13px}.landing-hero h2{font-size:34px}.landing-description{font-size:14px;max-width:330px}.landing-buttons .primary-button,.landing-buttons .secondary-button{padding:13px 17px;font-size:13px}.landing-features{grid-template-columns:repeat(2,1fr);padding:22px 15px 35px;gap:0}.landing-feature{border-bottom:1px solid #dddbea;padding:15px 10px}.landing-feature:nth-child(2){border-right:0}.landing-feature strong{font-size:14px}.landing-feature p{font-size:11px}.shell:not(.is-landing) .topbar{background-position:center}}
+
+/* Unified consumer & $15 Business plan onboarding preview */
+.landing-plan-teaser{display:flex;flex-wrap:wrap;align-items:center;gap:10px;color:#393a87;font-size:13px;font-weight:600;margin:-30px 0 28px}
+.landing-plan-teaser span{background:#ece4ff;color:#6130bb;border:1px solid #cdb8fa;border-radius:99px;padding:5px 11px}
+.signup-modal{width:min(730px,100%)}
+.plan-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:22px 0}
+.plan-choice{border:2px solid #e7e2f8;background:#fdfcff;border-radius:16px;padding:19px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:11px;color:#3c3a70;min-height:225px}
+.plan-choice.chosen{border-color:#7355d5;background:#f5f0ff;box-shadow:0 6px 20px #7064c31c}
+.plan-top{display:flex;gap:10px;align-items:center;color:#5549a7}
+.plan-top b{font-size:14px}
+.plan-choice>strong{font-size:21px;color:#27337b}
+.plan-choice>small{color:#777e9f;font-size:12px;line-height:1.5}
+.plan-select{margin-top:auto;border-radius:99px;padding:7px 11px;background:#ece9f7;color:#6358ab;font-size:11px;font-weight:700}
+.plan-choice.chosen .plan-select{background:#6c57c9;color:white}
+.chosen-summary{display:flex;align-items:center;gap:12px;background:#f3efff;border-radius:12px;padding:17px;margin:20px 0;color:#5146ad}
+.chosen-summary p{margin:6px 0 0;font-size:12px;color:#737398}
+@media(max-width:720px){.landing-plan-teaser{margin:-8px 0 19px;font-size:11px}.plan-options{grid-template-columns:1fr}.plan-choice{min-height:170px}}
