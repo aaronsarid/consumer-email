@@ -106,3 +106,16 @@
 .au-payments-preview button{border:0;border-radius:10px;padding:11px;background:#e5e1f3;color:#8f8ca5;font-size:11px;flex-shrink:0}
 .au-new-chat{width:min(500px,100%)}
 @media(max-width:720px){.au-screen{padding:15px}.au-workspace{grid-template-columns:1fr}.au-sidebar{border-right:0;border-bottom:1px solid #e4e2f6;max-height:235px}.au-thread-messages{min-height:180px;max-height:290px}.au-chat-list{display:flex;overflow-x:auto;min-height:65px}.au-chat-choice{min-width:165px;width:auto;border-left:0;border-bottom:3px solid transparent}.au-chat-choice.active{border-bottom-color:#705ad1}.au-sidebar-tip{display:none}.au-payments-preview{flex-direction:column;align-items:flex-start}.au-payments-preview button{width:100%}}
+
+/* Consumer interest screening and informed sponsor opt-in */
+.interest-chip-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:17px 0}
+.interest-chip{background:#f9f8ff;border:1.5px solid #e1dcf7;border-radius:9px;color:#5d5c87;padding:11px 10px;font-size:12px;text-align:left}
+.interest-chip.on{color:#4c35a0;background:#eee8ff;border-color:#806bd2;font-weight:700}
+.sponsor-disclosure{border:1px solid #ded8f3;background:#faf8ff;border-radius:12px;padding:15px;margin:17px 0}
+.sponsor-disclosure strong{color:#4d4587;font-size:13px}
+.sponsor-disclosure p{color:#797b9b;font-size:12px;line-height:1.6;margin:8px 0 0}
+.sponsor-consent{display:flex;gap:12px;align-items:flex-start;padding:15px;border-radius:11px;border:1px solid #dddaf2;background:#fff;cursor:pointer}
+.sponsor-consent input{height:18px;width:18px;flex-shrink:0;accent-color:#6e52c4;margin-top:2px}
+.sponsor-consent strong{font-size:13px;color:#42436f;display:block;line-height:1.5}
+.sponsor-consent small{font-size:11px;color:#8a8faa;display:block;line-height:1.6;margin-top:5px}
+@media(max-width:520px){.interest-chip-grid{grid-template-columns:1fr}}
