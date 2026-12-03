@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 680" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="sky" x2=".7" y2="1"><stop stop-color="#f7fbff"/><stop offset=".42" stop-color="#dae3ff"/><stop offset="1" stop-color="#eee4ff"/></linearGradient><linearGradient id="summit" x2=".9" y2="1"><stop stop-color="#00adf2"/><stop offset=".48" stop-color="#274cca"/><stop offset="1" stop-color="#7829c7"/></linearGradient><linearGradient id="ridge" x2="0" y2="1"><stop stop-color="#455edf"/><stop offset="1" stop-color="#ad7aed"/></linearGradient><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#ffffff" stop-opacity=".93"/></linearGradient></defs>
+<rect width="1600" height="680" fill="url(#sky)"/>
+<circle cx="1160" cy="270" r="310" fill="#bf9dff" opacity=".13"/>
+<path d="M540 490L780 330 870 383 1175 45 1460 394 1600 350 1600 650 540 650Z" fill="url(#summit)"/>
+<path d="M755 455L970 260 1175 45 1340 295 1460 394 1170 310 1075 425 955 377Z" fill="#136ad7"/>
+<path d="M1175 45L1033 242 1089 220 1102 285 1175 214 1228 277 1253 202 1340 295 1260 155Z" fill="#fff"/>
+<path d="M1175 45L1220 155 1253 202 1228 277 1175 214 1102 285 1150 161Z" fill="#e1e8ff"/>
+<path d="M1175 45L1033 242 1114 183 1140 235 1150 161Z" fill="#e8faff"/>
+<path d="M1253 202L1325 342 1395 379 1428 448 1362 418Z" fill="#662abb"/>
+<path d="M900 425L1014 351 1053 385 1172 304 1285 398 1450 347 1600 436 1600 660 900 660Z" fill="url(#ridge)" opacity=".8"/>
+<path d="M260 570L700 426 875 500 1012 415 1232 531 1440 461 1600 530 1600 680 260 680Z" fill="#4a5db5" opacity=".6"/>
+<path d="M0 589L450 525 782 575 1000 532 1240 608 1600 534 1600 680 0 680Z" fill="#3853aa" opacity=".4"/>
+<path d="M0 510Q340 450 670 534T1600 530V680H0Z" fill="url(#fade)"/>
+<path d="M0 641Q490 575 850 624T1600 610V680H0Z" fill="#fff" opacity=".95"/>
+<path d="M1240 580L1240 531 1226 547 1238 547 1220 567 1240 561 1240 580M1300 570L1300 511 1283 533 1297 533 1277 559 1299 551M1370 569L1370 510 1345 544 1367 539 1345 559 1369 552M1440 567L1440 510 1423 537 1437 537 1418 561 1439 552" stroke="#26368e" stroke-width="4" fill="#26368e" opacity=".3"/>
+<path d="M1260 45V152" stroke="#3028a5" stroke-width="6"/><path d="M1260 49Q1300 22 1360 55Q1315 100 1260 71Z" fill="#7d20df"/>
+</svg>
