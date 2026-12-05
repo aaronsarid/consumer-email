@@ -200,7 +200,7 @@ export default function JourneyTrail({ onCreateAchievement, onUpdateAchievement,
     <section style={styles.step}>
       <span style={styles.label}>Path</span>
       <div style={styles.choices}>
-        {trailNames.map(name => <button key={name} type="button" aria-pressed={path === name} onClick={() => { setPath(name); setCategory(""); setConnectionDraft(""); setScheduleFor(""); }} style={{ ...styles.choice, ...(path === name ? styles.selected : {}) }}>{name}</button>)}
+        {trailNames.map(name => <button key={name} type="button" aria-pressed={path === name} onClick={() => { setPath(name); setCategory(""); setScheduleFor(""); }} style={{ ...styles.choice, ...(path === name ? styles.selected : {}) }}>{name}</button>)}
       </div>
     </section>
 
