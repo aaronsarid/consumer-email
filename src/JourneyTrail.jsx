@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { ArrowRight, CheckCircle2, Route, Sparkles, Target } from "lucide-react";
 
-const trailNames = ["Leisure", "Growth", "Trajectory"];
-const storageKey = "mountain-mail-journey-trails-preview-v1";
-const destinations = {
+export const trailNames = ["Leisure", "Growth", "Trajectory"];
+export const journeyStorageKey = "mountain-mail-journey-trails-preview-v1";
+export const journeyDestinations = {
   Leisure: ["Travel & Vacations", "Hobbies & Interests", "Arts & Culture", "Food & Culinary Exploration", "Friendship & Social Life", "Outdoor Adventures"],
   Growth: ["Higher Education", "Learning a Language", "Reading & Knowledge", "Financial Literacy", "Creative Development", "Communication Skills", "Personal Habits"],
   Trajectory: ["Career Exploration", "Career Transition", "Career Advancement", "Entrepreneurship", "Financial Independence", "Homeownership", "Long-Term Life Planning"]
@@ -16,9 +16,9 @@ const skillAreas = [
   ["Making and creating", "Writing, design, crafts, music, home cooking, repair, gardening"]
 ];
 const freshTrail = () => ({ priorities: "", goals: [], pace: "", achievements: [] });
-const loadTrails = () => {
+export const loadJourneyTrails = () => {
   try {
-    const saved = JSON.parse(window.localStorage.getItem(storageKey) || "null");
+    const saved = JSON.parse(window.localStorage.getItem(journeyStorageKey) || "null");
     return Object.fromEntries(trailNames.map(name => [name, { ...freshTrail(), ...(saved?.[name] || {}) }]));
   } catch {
     return Object.fromEntries(trailNames.map(name => [name, freshTrail()]));
@@ -26,7 +26,7 @@ const loadTrails = () => {
 };
 
 export default function JourneyTrail() {
-  const [trails, setTrails] = useState(loadTrails);
+  const [trails, setTrails] = useState(loadJourneyTrails);
   const [path, setPath] = useState("Leisure");
   const [goalDraft, setGoalDraft] = useState("");
   const [achievementDraft, setAchievementDraft] = useState("");
@@ -38,7 +38,7 @@ export default function JourneyTrail() {
   const canComplete = active.goals.length >= 3 && active.goals.length <= 5 && completedGoals === active.goals.length && Number.isFinite(paceValue) && paceValue > 0;
 
   useEffect(() => {
-    try { window.localStorage.setItem(storageKey, JSON.stringify(trails)); }
+    try { window.localStorage.setItem(journeyStorageKey, JSON.stringify(trails)); }
     catch { setNotice("This browser could not save the preview data."); }
   }, [trails]);
 
@@ -164,7 +164,7 @@ export default function JourneyTrail() {
         <section className="trail-panel">
           <h3>Path focus</h3>
           <p className="trail-subtle">Choose a Journey destination that fits your priorities. Your selected path’s goals and achievement record remain separate.</p>
-          <div className="trail-paths" aria-label={`${path} destinations`}>{destinations[path].map(destination => <span key={destination} style={{padding:"7px 10px",borderRadius:999,background:"#f0f2fa",color:"#4f5d79",fontSize:12,fontWeight:600}}>{destination}</span>)}</div>
+          <div className="trail-paths" aria-label={`${path} destinations`}>{journeyDestinations[path].map(destination => <span key={destination} style={{padding:"7px 10px",borderRadius:999,background:"#f0f2fa",color:"#4f5d79",fontSize:12,fontWeight:600}}>{destination}</span>)}</div>
         </section>
         <section className="trail-skills">
           <div className="trail-skills-head"><Sparkles size={20}/><div><h2>Skills across every Trail</h2><p>Skills support progress across all three paths.</p></div></div>
