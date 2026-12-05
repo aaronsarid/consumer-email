@@ -1,0 +1,177 @@
+import React, { useEffect, useState } from "react";
+import { ArrowRight, CheckCircle2, Route, Sparkles, Target } from "lucide-react";
+
+const trailNames = ["Leisure", "Growth", "Trajectory"];
+const storageKey = "mountain-mail-journey-trails-preview-v1";
+const destinations = {
+  Leisure: ["Travel & Vacations", "Hobbies & Interests", "Arts & Culture", "Food & Culinary Exploration", "Friendship & Social Life", "Outdoor Adventures"],
+  Growth: ["Higher Education", "Learning a Language", "Reading & Knowledge", "Financial Literacy", "Creative Development", "Communication Skills", "Personal Habits"],
+  Trajectory: ["Career Exploration", "Career Transition", "Career Advancement", "Entrepreneurship", "Financial Independence", "Homeownership", "Long-Term Life Planning"]
+};
+const skillAreas = [
+  ["Thinking and learning", "Problem-solving, critical thinking, creativity, curiosity, reading, writing, numeracy"],
+  ["Working with people", "Communication, listening, empathy, teamwork, conflict resolution, leadership"],
+  ["Managing yourself", "Adaptability, resilience, self-awareness, motivation, time management, follow-through"],
+  ["Interests", "The topics and experiences a person wants to explore"],
+  ["Making and creating", "Writing, design, crafts, music, home cooking, repair, gardening"]
+];
+const freshTrail = () => ({ priorities: "", goals: [], pace: "", achievements: [] });
+const loadTrails = () => {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(storageKey) || "null");
+    return Object.fromEntries(trailNames.map(name => [name, { ...freshTrail(), ...(saved?.[name] || {}) }]));
+  } catch {
+    return Object.fromEntries(trailNames.map(name => [name, freshTrail()]));
+  }
+};
+
+export default function JourneyTrail() {
+  const [trails, setTrails] = useState(loadTrails);
+  const [path, setPath] = useState("Leisure");
+  const [goalDraft, setGoalDraft] = useState("");
+  const [achievementDraft, setAchievementDraft] = useState("");
+  const [notice, setNotice] = useState("");
+  const active = trails[path] || freshTrail();
+  const currentInterval = (active.achievements?.length || 0) + 1;
+  const completedGoals = active.goals.filter(goal => goal.done).length;
+  const paceValue = Number(active.pace);
+  const canComplete = active.goals.length >= 3 && active.goals.length <= 5 && completedGoals === active.goals.length && Number.isFinite(paceValue) && paceValue > 0;
+
+  useEffect(() => {
+    try { window.localStorage.setItem(storageKey, JSON.stringify(trails)); }
+    catch { setNotice("This browser could not save the preview data."); }
+  }, [trails]);
+
+  const updateActive = patch => setTrails(previous => ({
+    ...previous,
+    [path]: { ...(previous[path] || freshTrail()), ...patch }
+  }));
+
+  const addGoal = event => {
+    event.preventDefault();
+    const label = goalDraft.trim();
+    if (!label || active.goals.length >= 5) return;
+    updateActive({ goals: [...active.goals, { id: `${Date.now()}-${Math.random()}`, label, done: false }] });
+    setGoalDraft("");
+    setNotice("");
+  };
+
+  const toggleGoal = id => updateActive({
+    goals: active.goals.map(goal => goal.id === id ? { ...goal, done: !goal.done } : goal)
+  });
+
+  const removeGoal = id => updateActive({ goals: active.goals.filter(goal => goal.id !== id) });
+
+  const completeInterval = () => {
+    if (!canComplete) return;
+    const achievement = {
+      id: `${Date.now()}-${Math.random()}`,
+      interval: currentInterval,
+      title: achievementDraft.trim() || `Completed ${active.goals.length} goals`,
+      goals: active.goals.map(goal => goal.label),
+      pace: paceValue,
+      completedAt: new Date().toISOString()
+    };
+    updateActive({ goals: [], achievements: [...active.achievements, achievement] });
+    setAchievementDraft("");
+    setNotice(`Achievement recorded on your ${path} Trail. Consistency is recognized at your chosen pace.`);
+  };
+
+  return <div className="content-view trail-app">
+    <style>{`
+      .trail-app{display:grid;gap:18px}.trail-intro{padding:4px 2px 0}.trail-intro h1{margin:2px 0 8px}.trail-intro p{max-width:820px}
+      .trail-banner{display:flex;gap:14px;align-items:flex-start;padding:18px 20px;border-radius:18px;background:linear-gradient(115deg,#e8ecff,#f0eaff);color:#28344f}
+      .trail-banner svg{color:#5967c6;flex:none;margin-top:3px}.trail-banner strong{display:block;color:#172457;font-size:17px}.trail-banner p{margin:5px 0 0;color:#65718b;line-height:1.5}
+      .trail-paths{display:flex;gap:10px;flex-wrap:wrap}.trail-paths button{border:1px solid #dbe1f0;border-radius:999px;background:#fff;color:#3f4a64;padding:11px 18px;font-weight:650}.trail-paths button.active{background:#5967c6;border-color:#5967c6;color:#fff;box-shadow:0 6px 16px #5967c633}
+      .trail-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.85fr);gap:16px;align-items:start}.trail-main,.trail-side{display:grid;gap:15px;min-width:0}
+      .trail-panel{background:#fff;border:1px solid #e0e5f0;border-radius:18px;padding:20px;box-shadow:0 8px 24px #1b2a5710}.trail-panel h2,.trail-panel h3{color:#172457;margin:0 0 10px}.trail-panel h2{font-size:19px}.trail-panel h3{font-size:17px}.trail-subtle{font-size:13px;line-height:1.55;color:#69758d;margin:0 0 14px}
+      .trail-label{display:block;font-weight:650;font-size:14px;color:#35415e;margin:0 0 8px}.trail-field,.trail-panel textarea{width:100%;border:1px solid #ccd5e6;border-radius:11px;background:#fbfcff;padding:11px 12px;color:#23304d;outline:none}.trail-field:focus,.trail-panel textarea:focus{border-color:#6878d4;box-shadow:0 0 0 3px #6878d425}.trail-panel textarea{min-height:86px;resize:vertical;line-height:1.5}
+      .trail-input-row{display:flex;gap:9px}.trail-input-row .trail-field{flex:1;min-width:0}.trail-button{border:0;border-radius:11px;padding:11px 15px;background:#5269cf;color:#fff;font-weight:700;white-space:nowrap}.trail-button:disabled{opacity:.45;cursor:not-allowed}.trail-button.secondary{background:#eef1fa;color:#35415e}.trail-button.complete{background:#138a7a}
+      .trail-goals{display:grid;gap:8px;margin-top:14px}.trail-goal{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #e1e6f1;border-radius:11px;background:#fbfcff}.trail-goal input{width:18px;height:18px;accent-color:#138a7a}.trail-goal span{flex:1;color:#2b3651}.trail-goal span.done{text-decoration:line-through;color:#79839a}.trail-goal button{border:0;background:transparent;color:#8a93a6;font-size:18px;padding:3px 6px}
+      .trail-meter{display:flex;align-items:center;gap:12px;margin-top:13px}.trail-meter-track{height:8px;flex:1;background:#e8edf6;border-radius:99px;overflow:hidden}.trail-meter-track span{display:block;height:100%;background:#138a7a;border-radius:99px;transition:width .2s}.trail-meter small{color:#69758d;white-space:nowrap}
+      .trail-pace{display:grid;grid-template-columns:1fr 130px;gap:14px;align-items:center}.trail-pace .trail-field{text-align:center;font-weight:700;font-size:18px}.trail-positive{display:block;font-size:12px;color:#69758d;margin-top:6px}
+      .trail-achievement-total{font-size:36px;font-weight:800;color:#5967c6;line-height:1}.trail-achievement-caption{margin:5px 0 14px;color:#69758d;font-size:13px}.trail-consistency{display:flex;gap:9px;align-items:center;padding:12px;border-radius:12px;background:#e8f5f1;color:#126b5f;font-weight:700;font-size:13px}.trail-history{display:grid;gap:9px;margin-top:14px}.trail-history-item{padding:12px;border-radius:12px;background:#f7f8fc;border:1px solid #e5e9f2}.trail-history-item strong{display:block;color:#293550;font-size:14px}.trail-history-item small{display:block;color:#758098;margin-top:5px}
+      .trail-skills{padding:19px 20px;border-radius:18px;background:#172457;color:#fff}.trail-skills-head{display:flex;gap:10px;align-items:center;margin-bottom:13px}.trail-skills-head svg{color:#c5cbff}.trail-skills-head h2{font-size:18px;margin:0}.trail-skills-head p{font-size:12px;color:#d4daf6;margin:4px 0 0}.trail-skill-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.trail-skill{padding:10px 11px;border:1px solid #ffffff26;background:#ffffff0a;border-radius:11px}.trail-skill strong{font-size:12px;display:block;color:#fff;margin-bottom:4px}.trail-skill span{font-size:11px;line-height:1.4;color:#d9def2;display:block}
+      .trail-note{padding:12px 14px;border-radius:12px;background:#f2f4fa;color:#69758d;font-size:12px;line-height:1.5}.trail-status{padding:11px 13px;border-radius:11px;background:#edf7f3;color:#176e60;font-size:13px;font-weight:600}
+      @media(max-width:900px){.trail-grid{grid-template-columns:1fr}.trail-skill-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+      @media(max-width:560px){.trail-panel{padding:16px}.trail-pace{grid-template-columns:1fr 100px}.trail-input-row{align-items:stretch}.trail-input-row .trail-button{padding:10px}.trail-skill-list{grid-template-columns:1fr}.trail-paths button{flex:1;padding:10px 12px}}
+    `}</style>
+
+    <div className="trail-intro">
+      <p className="eyebrow">PRIORITIES → GOALS → JOURNEY</p>
+      <h1>Your Journey, one Trail at a time</h1>
+      <p className="muted">Start with what matters to you. Set goals, choose your pace, and record achievements separately on each path.</p>
+    </div>
+
+    <div className="trail-banner">
+      <Route size={22}/>
+      <div><strong>Goals come before the Journey. Skills travel with you.</strong><p>Each Trail keeps its own priorities, goals, pace, completion, and achievement tally.</p></div>
+    </div>
+
+    <div className="trail-paths" role="tablist" aria-label="Journey paths">
+      {trailNames.map(name => <button key={name} type="button" role="tab" aria-selected={path === name} className={path === name ? "active" : ""} onClick={() => { setPath(name); setGoalDraft(""); setAchievementDraft(""); setNotice(""); }}>{name}</button>)}
+    </div>
+
+    <div className="trail-grid">
+      <div className="trail-main">
+        <section className="trail-panel">
+          <h2>I have… priorities</h2>
+          <p className="trail-subtle">What matters most on your {path} path right now? Your priorities stay with this Trail.</p>
+          <label className="trail-label" htmlFor="trail-priorities">My priorities</label>
+          <textarea id="trail-priorities" value={active.priorities} onChange={e => updateActive({ priorities: e.target.value })} placeholder="Write one or more priorities…" maxLength={1200}/>
+        </section>
+
+        <section className="trail-panel">
+          <h2>I have… goals</h2>
+          <p className="trail-subtle">Add 3–5 goals for this interval. The interval length will be defined later.</p>
+          <form className="trail-input-row" onSubmit={addGoal}>
+            <input className="trail-field" aria-label="New goal" value={goalDraft} onChange={e => setGoalDraft(e.target.value)} placeholder="Add a goal for this path" maxLength={180}/>
+            <button className="trail-button" type="submit" disabled={!goalDraft.trim() || active.goals.length >= 5}>Add goal</button>
+          </form>
+          {active.goals.length > 0 && <div className="trail-goals">{active.goals.map(goal => <label className="trail-goal" key={goal.id}>
+            <input type="checkbox" checked={goal.done} onChange={() => toggleGoal(goal.id)}/>
+            <span className={goal.done ? "done" : ""}>{goal.label}</span>
+            <button type="button" aria-label={`Remove ${goal.label}`} onClick={() => removeGoal(goal.id)}>×</button>
+          </label>)}</div>}
+          <div className="trail-meter"><div className="trail-meter-track"><span style={{width: `${active.goals.length ? completedGoals / active.goals.length * 100 : 0}%`}}/></div><small>{completedGoals}/{active.goals.length} complete · {active.goals.length}/5 goals</small></div>
+        </section>
+
+        <section className="trail-panel">
+          <h2>My desired pace</h2>
+          <p className="trail-subtle">Choose a positive pace value greater than zero. Its scale and interval timing remain open for definition.</p>
+          <div className="trail-pace"><div><label className="trail-label" htmlFor="trail-pace">Desired pace · p &gt; 0</label><small className="trail-positive">Your own pace guides this path; this preview does not compare people.</small></div><input className="trail-field" id="trail-pace" type="number" min="0" step="any" value={active.pace} onChange={e => updateActive({ pace: e.target.value })} placeholder="e.g. 1"/></div>
+        </section>
+
+        <section className="trail-panel">
+          <h2>I am complete</h2>
+          <p className="trail-subtle">When all 3–5 goals in this interval are complete, record the life achievement for this Trail.</p>
+          <label className="trail-label" htmlFor="trail-achievement">Achievement to record <span className="trail-subtle">(optional)</span></label>
+          <div className="trail-input-row"><input className="trail-field" id="trail-achievement" value={achievementDraft} onChange={e => setAchievementDraft(e.target.value)} placeholder="What did you accomplish?" maxLength={180}/><button type="button" className="trail-button complete" disabled={!canComplete} onClick={completeInterval}>I am complete</button></div>
+          {!canComplete && <small className="trail-positive">Add 3–5 goals, complete each one, and set a pace greater than zero to finish this interval.</small>}
+          {notice && <p className="trail-status" role="status">{notice}</p>}
+        </section>
+      </div>
+
+      <aside className="trail-side">
+        <section className="trail-panel">
+          <h2>{path} achievement tally</h2>
+          <div className="trail-achievement-total">{active.achievements.length}</div>
+          <p className="trail-achievement-caption">life achievements recorded on this path</p>
+          <div className="trail-consistency"><CheckCircle2 size={18}/> Consistency at your chosen pace is the reward.</div>
+          {active.achievements.length > 0 && <div className="trail-history">{[...active.achievements].reverse().map(item => <div className="trail-history-item" key={item.id}><strong>{item.title}</strong><small>Interval {item.interval} · pace {item.pace} · {new Date(item.completedAt).toLocaleDateString()}</small></div>)}</div>}
+          {active.achievements.length === 0 && <p className="trail-subtle" style={{marginTop:14}}>Your achievements stay separate from the other Journey paths.</p>}
+        </section>
+        <section className="trail-panel">
+          <h3>Path focus</h3>
+          <p className="trail-subtle">Choose a Journey destination that fits your priorities. Your selected path’s goals and achievement record remain separate.</p>
+          <div className="trail-paths" aria-label={`${path} destinations`}>{destinations[path].map(destination => <span key={destination} style={{padding:"7px 10px",borderRadius:999,background:"#f0f2fa",color:"#4f5d79",fontSize:12,fontWeight:600}}>{destination}</span>)}</div>
+        </section>
+        <section className="trail-skills">
+          <div className="trail-skills-head"><Sparkles size={20}/><div><h2>Skills across every Trail</h2><p>Skills support progress across all three paths.</p></div></div>
+          <div className="trail-skill-list">{skillAreas.map(([name, examples]) => <div className="trail-skill" key={name}><strong>{name}</strong><span>{examples}</span></div>)}</div>
+        </section>
+        <div className="trail-note"><strong>Still to define:</strong> interval duration and the exact achievement tally formula. This preview saves Trail data in this browser only; it is not synced to a Mountain Mail account.</div>
+      </aside>
+    </div>
+  </div>;
+}
