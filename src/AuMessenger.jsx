@@ -18,9 +18,13 @@ const trailRoutes = {
   Trajectory: {d:"M47 371C105 339 145 360 191 309S247 261 300 269 353 235 401 201 447 123 513 137 578 176 626 113 683 91 750 48", checkpoints:[[6,85],[24,71],[38,61],[52,46],[66,33]]}
 };
 const initial = plan => { try { const v = JSON.parse(localStorage.getItem(storageKey(plan)) || "null"); return Array.isArray(v) ? v : seed[plan]; } catch { return seed[plan]; } };
-function TrailInviteModal({onClose,onNotice,journeyPaths}) {
+function TrailInviteModal({onClose,onNotice,journeyPaths,conversations,activeId,onMessageInvite}) {
   const [placed,setPlaced]=useState(false);
-  const [friend,setFriend]=useState("Example contact");
+  const [deliveryMode,setDeliveryMode]=useState("message");
+  const [conversationId,setConversationId]=useState(activeId||conversations[0]?.id||"");
+  const [inviteEmail,setInviteEmail]=useState("");
+  const [portalCreated,setPortalCreated]=useState(false);
+  const selectedConversation=conversations.find(item=>item.id===conversationId)||conversations[0];
   const [journeyPath,setJourneyPath]=useState(trailNames[0]);
   const [seat,setSeat]=useState({x:52,y:53});
   const pathData=journeyPaths[journeyPath]||{};
@@ -37,15 +41,14 @@ function TrailInviteModal({onClose,onNotice,journeyPaths}) {
   return <div className="modal-overlay au-trail-overlay" onClick={onClose}>
     <section className="au-trail-dialog" role="dialog" aria-modal="true" aria-labelledby="au-trail-title" onClick={event=>event.stopPropagation()}>
       <header className="au-trail-header">
-        <div><p className="eyebrow">FRIENDS & FAMILY · MOUNTAIN MAIL</p><h2 id="au-trail-title">Get them on the trail</h2></div>
+        <div><p className="eyebrow">AU MESSENGER · MOUNTAIN MAIL</p><h2 id="au-trail-title">Get them on the trail</h2></div>
         <button type="button" className="icon-button" aria-label="Close trail invitation" onClick={onClose}><X size={20}/></button>
       </header>
-      <p className="au-trail-intro">Choose someone to explore with, then place the science seat on the mountain trail.</p>
-      <label className="au-trail-friend">Friend or family member
-        <select value={friend} onChange={event=>setFriend(event.target.value)}>
-          <option>Example contact</option><option>Example family member</option>
-        </select>
-      </label>
+      <p className="au-trail-intro">Choose how to invite them, then place the science seat on the mountain trail. Messenger invitations stay in the conversation; email invitations open a Journey portal.</p>
+      <div className="au-trail-path-select" aria-label="Invitation delivery"><span>Send through</span><button type="button" className={deliveryMode==="message"?"active":""} onClick={()=>{setDeliveryMode("message");setPortalCreated(false)}}>Au Messenger message</button><button type="button" className={deliveryMode==="email"?"active":""} onClick={()=>{setDeliveryMode("email");setPortalCreated(false)}}>Email invite portal</button></div>
+      {deliveryMode==="message"?<label className="au-trail-friend">Conversation
+        <select value={conversationId} onChange={event=>setConversationId(event.target.value)}>{conversations.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select>
+      </label>:<label className="au-trail-friend">Email recipient<input type="email" value={inviteEmail} onChange={event=>{setInviteEmail(event.target.value);setPortalCreated(false)}} placeholder="name@example.com"/></label>}
       <div className="au-trail-path-select" aria-label="Choose a Journey path">
         <span>Journey path</span>
         {trailNames.map(name=><button key={name} type="button" className={journeyPath===name?"active":""} onClick={()=>{setJourneyPath(name);setPlaced(false)}}>{name}</button>)}
@@ -86,9 +89,10 @@ function TrailInviteModal({onClose,onNotice,journeyPaths}) {
         <div className="au-trail-goal-summary">{pathGoals.length?pathGoals.map((goal,index)=><span key={goal.id||index} className={goal.done?"done":""}>{index+1}. {goal.label}</span>):<span>No goals configured yet. Add goals in Journey to shape this path.</span>}</div>
         {pathData.priorities&&<small className="au-trail-priority">Priority: {pathData.priorities}</small>}
       </section>
-      <p className="au-trail-status" role="status">{placed?"Seat placed for "+friend+" on your "+journeyPath+" path. Ready to preview the invitation.":"Choose a trail spot on the "+journeyPath+" path to continue."}</p>
-      <div className="au-trail-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button type="button" className="primary-button" disabled={!placed} onClick={()=>{onNotice("Preview only: "+friend+" will not receive an invitation yet.");onClose()}}>Preview invitation</button></div>
-      <p className="au-trail-note">Preview only. Path details come from Journey on this browser. No contact list is accessed and no invitation is sent.</p>
+      {portalCreated&&<section className="au-trail-path-summary" role="status"><div><strong>Email invitation portal preview</strong><small>Prepared for {inviteEmail}</small><small>The portal opens your {journeyPath} Journey path with its trail and goal checkpoints.</small></div><div className="au-trail-goal-summary"><span>{(pathData.priorities||"Journey priorities")} · {pathGoals.length} active goals · pace {pathData.pace||"not set"}</span></div></section>}
+      <p className="au-trail-status" role="status">{placed?(deliveryMode==="message"?"Science seat placed in "+(selectedConversation?.name||"your conversation")+" on your "+journeyPath+" path.":"Seat placed on your "+journeyPath+" path. "+(inviteEmail?"Create the email invitation portal preview.":"Enter an email address to prepare its invitation portal.")):"Choose a trail spot on the "+journeyPath+" path to continue."}</p>
+      <div className="au-trail-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button type="button" className="primary-button" disabled={!placed||(deliveryMode==="email"&&!inviteEmail.trim())} onClick={()=>{if(deliveryMode==="message"){onMessageInvite({conversationId,journeyPath,destinations:journeyDestinations[journeyPath],goals:pathGoals,pace:pathData.pace||"",seat,priorities:pathData.priorities||""});onNotice("Trail invitation added to "+(selectedConversation?.name||"the conversation")+" in Au Messenger.");onClose()}else setPortalCreated(true)}}>{deliveryMode==="message"?"Add invite to message":portalCreated?"Portal preview ready":"Create email invite portal"}</button></div>
+      <p className="au-trail-note">Messenger invitations appear in the selected conversation. Email invitations create a portal for the Journey path. This preview does not deliver email or messages.</p>
     </section>
   </div>;
 }
@@ -147,13 +151,13 @@ export default function AuMessenger({plan="personal"}) {
       </div>
       <div className="au-thread">
         {active ? <><div className="au-thread-title"><span className="au-chat-avatar">{active.kind==="group"?<Users size={20}/>:<UserRound size={20}/>}</span><div><h2>{active.name}</h2><p>{active.participants.length} participant{active.participants.length===1?"":"s"} · Local demo</p></div></div>
-        <div className="au-thread-messages">{active.messages.length?active.messages.map(m=><div key={m.id} className={"au-msg "+(m.author.startsWith("You")?"mine":"")}><strong>{m.author}</strong><p>{m.text}</p><small>{m.time}</small></div>):<div className="au-empty"><MessageCircle size={29}/><p>Start a sample conversation. Messages are not delivered to anyone.</p></div>}</div>
+        <div className="au-thread-messages">{active.messages.length?active.messages.map(m=><div key={m.id} className={"au-msg "+(m.author.startsWith("You")?"mine":"")}><strong>{m.author}</strong>{m.invite?<div className="au-trail-message"><div><Route size={15}/><strong>{m.invite.journeyPath} trail invitation</strong></div><p>You are invited to explore this Journey path with {m.invite.goals.length} active goal checkpoints.</p><small>Path: {m.invite.destinations.join(" · ")} · Pace {m.invite.pace||"not set"}</small></div>:<p>{m.text}</p>}<small>{m.time}</small></div>):<div className="au-empty"><MessageCircle size={29}/><p>Start a sample conversation. Messages are not delivered to anyone.</p></div>}</div>
         <form className="au-composer" onSubmit={send}><div className="au-attachments">{[[Link2,"Add link"],[FileText,"Attach document"],[Image,"Attach photo"]].map(([Icon,label])=><button key={label} type="button" title={label+" (not connected)"} onClick={()=>setNotice(label+" will be enabled after secure storage is connected.")}><Icon size={17}/></button>)}</div><div className="au-compose-row"><input aria-label="Preview chat message" value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Type a demo message..."/><button className="primary-button" type="submit" disabled={!draft.trim()}><Send size={17}/></button></div><small>No live chat, contact access, or payments are enabled.</small></form>
         </> : <div className="au-empty">Create your first example conversation.</div>}
       </div>
     </div>
     {mode==="personal"&&<div className="au-payments-preview"><div><Wallet size={22}/><span><strong>Friends & family payments — future feature</strong><small>Proposed Dwolla integration. Only verified, mutually approved personal contacts would be eligible, subject to provider approval, identity checks and applicable regulations.</small></span></div><button disabled title="Money transfers are not connected">Transfer unavailable</button></div>}
-    {trailOpen&&mode==="personal"&&<TrailInviteModal onClose={()=>setTrailOpen(false)} onNotice={setNotice} journeyPaths={journeyPaths}/>}
+    {trailOpen&&mode==="personal"&&<TrailInviteModal onClose={()=>setTrailOpen(false)} onNotice={setNotice} journeyPaths={journeyPaths} conversations={conversations} activeId={active?.id} onMessageInvite={invite=>{const message={id:"trail-"+Date.now(),author:"You (local preview)",invite,time:new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})};setConversations(prev=>prev.map(chat=>chat.id===invite.conversationId?{...chat,messages:[...chat.messages,message]}:chat));setActiveId(invite.conversationId)}}/>}
     {newChat&&<div className="modal-overlay" onClick={()=>setNewChat(false)}><form className="modal au-new-chat" onClick={e=>e.stopPropagation()} onSubmit={createChat}><header><h2>New {mode==="business"?"team":""} conversation</h2><button aria-label="Close" type="button" className="icon-button" onClick={()=>setNewChat(false)}><X size={20}/></button></header><label className="form-label">Conversation type<select value={chatType} onChange={e=>setChatType(e.target.value)}><option value="direct">Direct message</option><option value="group">Group conversation</option></select></label><label className="form-label">Conversation name<input value={chatName} onChange={e=>setChatName(e.target.value)} maxLength={70} required placeholder={chatType==="group"?"Team or group name":"Contact name"}/></label><label className="form-label">Participants (optional, separated by commas)<input value={participants} onChange={e=>setParticipants(e.target.value)} placeholder={mode==="business"?"Teammate names":"Friend or family names"}/></label><p className="disclaimer">This creates an example chat locally. It does not invite anyone or access an address book.</p><button className="primary-button" type="submit">Create demo chat</button></form></div>}
     {notice&&<div className="toast" role="status">{notice}<button onClick={()=>setNotice("")} aria-label="Dismiss"><X size={16}/></button></div>}
   </div>;
