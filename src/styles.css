@@ -149,3 +149,16 @@
 .au-trail-actions{display:flex;justify-content:flex-end;gap:9px}
 .au-trail-note{font-size:10px;color:#9297aa;text-align:right;margin:10px 0 0}
 @media(max-width:680px){.au-trail-dialog{padding:15px}.au-trail-workspace{grid-template-columns:1fr}.au-trail-seat-source{display:grid;grid-template-columns:auto 1fr;align-items:center}.au-trail-source-label{grid-column:1/-1}.au-science-seat{width:auto;flex-direction:row}.au-trail-seat-source small{align-self:center}.au-trail-map,.au-trail-map>svg{min-height:260px}.au-trail-map-hint{width:max-content;max-width:88%;font-size:10px}.au-trail-header h2{font-size:20px}.au-trail-actions .primary-button,.au-trail-actions .secondary-button{flex:1;padding:11px 8px}}
+
+.au-trail-path-select{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;color:#626989;font-size:11px;font-weight:700}
+.au-trail-path-select button{border:1px solid #dddff0;border-radius:999px;background:white;color:#646b8a;padding:7px 12px;font-size:11px;font-weight:700}
+.au-trail-path-select button.active{background:#5c56b9;border-color:#5c56b9;color:white}
+.au-trail-path-summary{display:grid;gap:8px;padding:11px 13px;border:1px solid #e0e3f2;border-radius:11px;background:#f7f8fd}
+.au-trail-path-summary>div:first-child strong,.au-trail-path-summary>div:first-child small{display:block}
+.au-trail-path-summary>div:first-child strong{font-size:12px;color:#404875}
+.au-trail-path-summary>div:first-child small{font-size:10px;color:#858ba6;margin-top:3px;line-height:1.5}
+.au-trail-goal-summary{display:flex;flex-wrap:wrap;gap:6px}
+.au-trail-goal-summary span{padding:5px 8px;border-radius:7px;background:#eceaff;color:#55568b;font-size:10px}
+.au-trail-goal-summary span.done{background:#e7f4ee;color:#37745e;text-decoration:line-through}
+.au-trail-priority{color:#707895;font-size:10px;line-height:1.5}
+@media(max-width:680px){.au-trail-path-select{align-items:flex-start}.au-trail-path-select button{flex:1}}
