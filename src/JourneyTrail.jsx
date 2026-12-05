@@ -21,11 +21,11 @@ export const loadJourneyTrails = () => {
 const styles = {
   shell: { display: "grid", gap: 18, maxWidth: 920, margin: "0 auto" },
   title: { margin: "2px 0 0", color: "#26324b", fontSize: 24, fontWeight: 550, letterSpacing: "-.02em" },
-  step: { display: "grid", gap: 10, padding: "16px 18px", border: "1px solid #e3e7ef", borderRadius: 14, background: "#fff" },
+  step: { display: "grid", gap: 6, padding: "8px 0", borderBottom: "1px solid #e8ebf1" },
   label: { color: "#536078", fontSize: 13, fontWeight: 550, letterSpacing: ".01em" },
-  choices: { display: "flex", flexWrap: "wrap", gap: 8 },
-  choice: { border: "1px solid #e0e5ee", borderRadius: 999, background: "#fff", color: "#4f5b72", padding: "8px 12px", fontSize: 13, fontWeight: 450, cursor: "pointer" },
-  selected: { borderColor: "#aeb9e4", background: "#f1f3fb", color: "#35436d" },
+  choices: { display: "grid", gap: 2 },
+  choice: { width: "100%", border: 0, borderRadius: 7, background: "transparent", color: "#4f5b72", padding: "8px 10px", textAlign: "left", fontSize: 14, fontWeight: 400, cursor: "pointer" },
+  selected: { background: "#f1f3fb", color: "#35436d" },
   field: { width: "100%", border: "1px solid #dfe4ed", borderRadius: 10, padding: "10px 12px", background: "#fcfcfe", color: "#39445a", fontSize: 14, fontWeight: 400, outline: "none" },
   goalRow: { display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderBottom: "1px solid #edf0f5", color: "#4a566d", fontSize: 14 },
   save: { justifySelf: "start", border: "1px solid #cfd6e8", borderRadius: 9, background: "#f4f6fb", color: "#39496f", padding: "8px 12px", fontSize: 13, fontWeight: 500, cursor: "pointer" }
