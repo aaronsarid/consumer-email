@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useEffect } from "react";
-import { MessageCircle, Users, UserRound, Plus, Send, Link2, FileText, Image, Wallet, ShieldCheck, Check, X, Search } from "lucide-react";
+import { MessageCircle, Users, UserRound, Plus, Send, Link2, FileText, Image, Wallet, ShieldCheck, Check, X, Search, Armchair, Route } from "lucide-react";
 const seed = {
   personal: [
     { id:"friend-sample", name:"Friends & family", kind:"direct", participants:["You","Example contact"], sample:true, messages:[{id:"welcome",author:"Mountain Mail",text:"Welcome to Au. This is an example conversation, not a real chat.",time:"Preview"}]},
@@ -12,6 +12,66 @@ const seed = {
 };
 const storageKey = plan => "mountain-mail-au-demo-" + plan + "-v1";
 const initial = plan => { try { const v = JSON.parse(localStorage.getItem(storageKey(plan)) || "null"); return Array.isArray(v) ? v : seed[plan]; } catch { return seed[plan]; } };
+function TrailInviteModal({onClose,onNotice}) {
+  const [placed,setPlaced]=useState(false);
+  const [friend,setFriend]=useState("Example contact");
+  const [seat,setSeat]=useState({x:52,y:53});
+  function placeSeat(event) {
+    const bounds=event.currentTarget.getBoundingClientRect();
+    const x=Math.max(7,Math.min(93,((event.clientX-bounds.left)/bounds.width)*100));
+    const y=Math.max(10,Math.min(90,((event.clientY-bounds.top)/bounds.height)*100));
+    setSeat({x,y}); setPlaced(true);
+  }
+  function dropSeat(event) { event.preventDefault(); placeSeat(event); }
+  return <div className="modal-overlay au-trail-overlay" onClick={onClose}>
+    <section className="au-trail-dialog" role="dialog" aria-modal="true" aria-labelledby="au-trail-title" onClick={event=>event.stopPropagation()}>
+      <header className="au-trail-header">
+        <div><p className="eyebrow">FRIENDS & FAMILY · MOUNTAIN MAIL</p><h2 id="au-trail-title">Get them on the trail</h2></div>
+        <button type="button" className="icon-button" aria-label="Close trail invitation" onClick={onClose}><X size={20}/></button>
+      </header>
+      <p className="au-trail-intro">Choose someone to explore with, then place the science seat on the mountain trail.</p>
+      <label className="au-trail-friend">Friend or family member
+        <select value={friend} onChange={event=>setFriend(event.target.value)}>
+          <option>Example contact</option><option>Example family member</option>
+        </select>
+      </label>
+      <div className="au-trail-workspace">
+        <div className="au-trail-seat-source">
+          <span className="au-trail-source-label">YOUR SCIENCE SEAT</span>
+          <button type="button" className="au-science-seat" draggable onDragStart={event=>event.dataTransfer.setData("text/plain","science-seat")} onClick={()=>{setSeat({x:52,y:53});setPlaced(true)}}>
+            <span><Armchair size={23}/></span><strong>Science seat</strong>
+          </button>
+          <small>Drag the seat onto the map, or tap it and then tap a location.</small>
+        </div>
+        <div className="au-trail-map" role="region" aria-label="Bird's-eye mountain trail. Drop or place the science seat on the map." tabIndex={0} onDragOver={event=>event.preventDefault()} onDrop={dropSeat} onClick={placeSeat} onKeyDown={event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();setSeat({x:52,y:53});setPlaced(true)}}}>
+          <svg viewBox="0 0 800 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs><linearGradient id="au-terrain" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#e2ebd1"/><stop offset=".48" stopColor="#c6d7ae"/><stop offset="1" stopColor="#9ab996"/></linearGradient><linearGradient id="au-river" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#c8e8eb"/><stop offset="1" stopColor="#8ec6d7"/></linearGradient></defs>
+            <rect width="800" height="440" fill="url(#au-terrain)"/>
+            <path d="M0 118Q130 54 256 110T500 89Q651 45 800 103V0H0Z" fill="#afc49a" opacity=".65"/>
+            <path d="M0 333Q127 264 274 328T536 305Q690 257 800 320V440H0Z" fill="#8faf8a" opacity=".52"/>
+            <path d="M545 -10Q496 54 537 106T506 206Q466 274 516 334T495 455" fill="none" stroke="url(#au-river)" strokeWidth="23" opacity=".8"/>
+            <g fill="none" stroke="#6d8c70" strokeWidth="2" opacity=".45">
+              <path d="M-30 73Q85 20 174 67T342 61Q457 12 581 54T830 42"/><path d="M-28 91Q73 44 170 86T338 80Q464 33 580 75T828 62"/><path d="M-28 109Q73 63 166 105T333 99Q464 51 579 95T828 82"/>
+              <path d="M-20 362Q91 306 192 353T377 348Q493 293 607 340T826 324"/><path d="M-16 381Q91 326 189 373T374 369Q491 312 605 360T820 344"/><path d="M-12 400Q90 345 186 393T370 389Q488 333 602 380T816 364"/>
+              <path d="M195 -18Q148 60 207 123T186 248Q142 327 203 459"/><path d="M216 -17Q170 61 229 125T208 250Q164 330 225 459"/><path d="M237 -16Q191 62 251 127T230 252Q186 332 247 459"/>
+            </g>
+            <path d="M52 355C130 320 143 255 226 264S321 337 401 280 477 194 564 219 655 262 747 148" fill="none" stroke="#f7f4e8" strokeWidth="22" strokeLinecap="round" opacity=".9"/>
+            <path d="M52 355C130 320 143 255 226 264S321 337 401 280 477 194 564 219 655 262 747 148" fill="none" stroke="#8d704c" strokeWidth="3" strokeDasharray="2 9" strokeLinecap="round"/>
+            <g fill="#456f54" opacity=".8"><circle cx="104" cy="115" r="7"/><circle cx="128" cy="130" r="5"/><circle cx="685" cy="93" r="8"/><circle cx="716" cy="112" r="6"/><circle cx="124" cy="394" r="7"/><circle cx="674" cy="352" r="8"/><circle cx="705" cy="371" r="6"/></g>
+            <g fontFamily="Arial,sans-serif" fontSize="14" fill="#405d4a" opacity=".85"><text x="54" y="215">PINE RIDGE</text><text x="565" y="176">LOOKOUT TRAIL</text><text x="603" y="302">CREEK</text></g>
+            <g transform="translate(750 28)" fill="#405d4a"><path d="M0 24V0M0 0L-6 10M0 0L6 10"/><text x="-4" y="39" fontFamily="Arial,sans-serif" fontSize="12">N</text></g>
+          </svg>
+          {placed&&<span className="au-trail-seat-marker" style={{left:seat.x+"%",top:seat.y+"%"}} aria-label="Science seat placed on trail"><Armchair size={21}/></span>}
+          {!placed&&<span className="au-trail-map-hint">Drop the science seat anywhere on the trail</span>}
+        </div>
+      </div>
+      <p className="au-trail-status" role="status">{placed?"Seat placed for "+friend+". Ready to preview the invitation.":"Choose a trail spot to continue."}</p>
+      <div className="au-trail-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button type="button" className="primary-button" disabled={!placed} onClick={()=>{onNotice("Preview only: "+friend+" will not receive an invitation yet.");onClose()}}>Preview invitation</button></div>
+      <p className="au-trail-note">Preview only. No contact list is accessed and no invitation is sent.</p>
+    </section>
+  </div>;
+}
+
 export default function AuMessenger({plan="personal"}) {
   const mode = plan === "business" ? "business" : "personal";
   const [personal,setPersonal] = useState(() => initial("personal"));
@@ -25,6 +85,7 @@ export default function AuMessenger({plan="personal"}) {
   const [chatName,setChatName] = useState("");
   const [participants,setParticipants] = useState("");
   const [notice,setNotice] = useState("");
+  const [trailOpen,setTrailOpen] = useState(false);
   const conversations = mode === "business" ? business : personal;
   const setConversations = mode === "business" ? setBusiness : setPersonal;
   useEffect(()=>{try{localStorage.setItem(storageKey("personal"),JSON.stringify(personal))}catch{}},[personal]);
@@ -58,6 +119,7 @@ export default function AuMessenger({plan="personal"}) {
         <div className="au-sidebar-head"><h2>Conversations</h2><button aria-label="Create conversation" title="Create a demo conversation" onClick={()=>setNewChat(true)}><Plus size={18}/></button></div>
         <div className="au-search"><Search size={15}/><input aria-label="Find conversation" placeholder="Search chats" value={query} onChange={e=>setQuery(e.target.value)}/></div>
         <div className="au-switches">{[["all","All"],["direct","Messages"],["group","Groups"]].map(([value,label])=><button key={value} className={filter===value?"active":""} onClick={()=>setFilter(value)}>{label}</button>)}</div>
+        {mode==="personal"&&<button type="button" className="au-trail-launch" onClick={()=>setTrailOpen(true)}><Route size={18}/><span><strong>Get them on the trail</strong><small>Explore science together</small></span></button>}
         <div className="au-chat-list">{visible.length ? visible.map(c=><button key={c.id} className={"au-chat-choice "+(active?.id===c.id?"active":"")} onClick={()=>setActiveId(c.id)}><span className="au-chat-avatar">{c.kind==="group"?<Users size={19}/>:<UserRound size={19}/>}</span><span><strong>{c.name}</strong><small>{c.kind==="group"?"Group conversation":"Direct message"} · Preview</small></span></button>):<p className="muted">No matching chats.</p>}</div>
         {mode==="business"&&<div className="au-sidebar-tip"><Users size={18}/><span>Teammate invitations and permissions will use secure business accounts when the backend is connected.</span></div>}
       </div>
@@ -69,6 +131,7 @@ export default function AuMessenger({plan="personal"}) {
       </div>
     </div>
     {mode==="personal"&&<div className="au-payments-preview"><div><Wallet size={22}/><span><strong>Friends & family payments — future feature</strong><small>Proposed Dwolla integration. Only verified, mutually approved personal contacts would be eligible, subject to provider approval, identity checks and applicable regulations.</small></span></div><button disabled title="Money transfers are not connected">Transfer unavailable</button></div>}
+    {trailOpen&&mode==="personal"&&<TrailInviteModal onClose={()=>setTrailOpen(false)} onNotice={setNotice}/>}
     {newChat&&<div className="modal-overlay" onClick={()=>setNewChat(false)}><form className="modal au-new-chat" onClick={e=>e.stopPropagation()} onSubmit={createChat}><header><h2>New {mode==="business"?"team":""} conversation</h2><button aria-label="Close" type="button" className="icon-button" onClick={()=>setNewChat(false)}><X size={20}/></button></header><label className="form-label">Conversation type<select value={chatType} onChange={e=>setChatType(e.target.value)}><option value="direct">Direct message</option><option value="group">Group conversation</option></select></label><label className="form-label">Conversation name<input value={chatName} onChange={e=>setChatName(e.target.value)} maxLength={70} required placeholder={chatType==="group"?"Team or group name":"Contact name"}/></label><label className="form-label">Participants (optional, separated by commas)<input value={participants} onChange={e=>setParticipants(e.target.value)} placeholder={mode==="business"?"Teammate names":"Friend or family names"}/></label><p className="disclaimer">This creates an example chat locally. It does not invite anyone or access an address book.</p><button className="primary-button" type="submit">Create demo chat</button></form></div>}
     {notice&&<div className="toast" role="status">{notice}<button onClick={()=>setNotice("")} aria-label="Dismiss"><X size={16}/></button></div>}
   </div>;
