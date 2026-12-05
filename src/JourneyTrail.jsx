@@ -47,11 +47,12 @@ const styles = {
   save: { justifySelf: "start", border: "1px solid #cfd6e8", borderRadius: 9, background: "#f4f6fb", color: "#39496f", padding: "8px 12px", fontSize: 13, fontWeight: 500, cursor: "pointer" }
 };
 
-export default function JourneyTrail({ onCreateAchievement, onExitFullScreen }) {
+export default function JourneyTrail({ onCreateAchievement, onUpdateAchievement, onExitFullScreen }) {
   const [trails, setTrails] = useState(loadJourneyTrails);
   const [path, setPath] = useState("Leisure");
   const [category, setCategory] = useState("");
   const [connectionDraft, setConnectionDraft] = useState("");
+  const [resultDrafts, setResultDrafts] = useState({});
   const [scheduleFor, setScheduleFor] = useState("");
   const [scheduleDraft, setScheduleDraft] = useState({ date: "", time: "" });
   const [notice, setNotice] = useState("");
@@ -104,6 +105,23 @@ export default function JourneyTrail({ onCreateAchievement, onExitFullScreen }) 
     }
   };
 
+  const addResult = connection => {
+    const text = (resultDrafts[connection.id] || "").trim();
+    if (!text) return;
+    const updatedConnection = {
+      ...connection,
+      results: [...(connection.results || []), {
+        id: "result-" + Date.now() + "-" + Math.random(),
+        text,
+        createdAt: new Date().toISOString()
+      }]
+    };
+    updateActive({ connections: (active.connections || []).map(item => item.id === connection.id ? updatedConnection : item) });
+    if (connection.achievementId) onUpdateAchievement?.(updatedConnection);
+    setResultDrafts(previous => ({ ...previous, [connection.id]: "" }));
+    setNotice("Result saved to this connection.");
+  };
+
   const createAchievement = connection => {
     if (connection.achievementId) return;
     const calendarEvent = connection.calendarEventId ? readCalendar().find(item => item.id === connection.calendarEventId) || null : null;
@@ -118,6 +136,7 @@ export default function JourneyTrail({ onCreateAchievement, onExitFullScreen }) 
       createdAt: connection.createdAt,
       calendarEvent,
       sharedStatus: status?.connectionId === connection.id ? status.text : null,
+      results: connection.results || [],
       completedAt: new Date().toISOString()
     };
     updateActive({
@@ -145,37 +164,29 @@ export default function JourneyTrail({ onCreateAchievement, onExitFullScreen }) 
     <div style={styles.titleBar}><h1 style={styles.title}>Journey</h1><button type="button" style={styles.action} onClick={onExitFullScreen}>Exit full screen</button></div>
 
     <section style={styles.step}>
-      <span style={styles.label}>Path</span>
-      <div style={styles.choices}>
-        {trailNames.map(name => <button key={name} type="button" aria-pressed={path === name} onClick={() => { setPath(name); setCategory(""); setConnectionDraft(""); setScheduleFor(""); }} style={{ ...styles.choice, ...(path === name ? styles.selected : {}) }}>{name}</button>)}
-      </div>
-    </section>
-
-    <section style={styles.step}>
-      <span style={styles.label}>Category</span>
-      <div style={styles.choices}>
-        {journeyDestinations[path].map(name => <button key={name} type="button" aria-pressed={category === name} onClick={() => setCategory(name)} style={{ ...styles.choice, ...(category === name ? styles.selected : {}) }}>{name}</button>)}
-      </div>
-    </section>
-
-    <section style={{ ...styles.step, borderBottom: 0 }}>
       <span style={styles.label}>Connection</span>
-      {category && <form onSubmit={addConnection} style={{ display: "grid", gap: 9, maxWidth: 520 }}>
-        <small style={{ color: "#7a8498" }}>{path} · {category}</small>
+      <small style={{ color: "#7a8498" }}>{category ? path + " · " + category : "Add a connection, then choose the path and category below."}</small>
+      <form onSubmit={addConnection} style={{ display: "grid", gap: 9, maxWidth: 520 }}>
         <input aria-label="Connection" style={styles.field} value={connectionDraft} onChange={event => setConnectionDraft(event.target.value)} placeholder="Name the person or shared activity" maxLength={120}/>
-        <button type="submit" style={styles.save} disabled={!connectionDraft.trim()}>Save to Journey</button>
-      </form>}
-      {!category && <small style={{ color: "#7a8498" }}>Choose a category to add a connection to this path.</small>}
+        <button type="submit" style={styles.save} disabled={!connectionDraft.trim() || !category}>Save to Journey</button>
+      </form>
       {(active.connections || []).length > 0 && <div style={{ display: "grid", marginTop: 4 }}>
         {(active.connections || []).map(connection => <div key={connection.id} style={{ ...styles.row, alignItems: "flex-start" }}>
           <div style={{ flex: "1 1 210px", display: "grid", gap: 3 }}>
             <span>{connection.label}</span>
-            <small style={{ color: "#8992a4", fontSize: 12 }}>{connection.category}</small>
+            <small style={{ color: "#8992a4", fontSize: 12 }}>{connection.path || path} · {connection.category}</small>
           </div>
           <button type="button" style={styles.action} onClick={() => { setScheduleFor(scheduleFor === connection.id ? "" : connection.id); setScheduleDraft({ date: "", time: "" }); }} disabled={!!connection.calendarEventId}>{connection.calendarEventId ? "Added to Calendar" : "Add to Calendar"}</button>
           <button type="button" style={styles.action} onClick={() => shareStatus(connection)}>Share as Au status</button>
           <button type="button" style={styles.action} onClick={() => createAchievement(connection)} disabled={!!connection.achievementId}>{connection.achievementId ? "Achievement saved" : "Create achievement"}</button>
           <button type="button" aria-label={"Remove " + connection.label} onClick={() => removeConnection(connection)} style={{ border: 0, background: "transparent", color: "#818ba0", cursor: "pointer" }}>×</button>
+          <div style={{ width: "100%", display: "grid", gap: 8, paddingTop: 6 }}>
+            <form onSubmit={event => { event.preventDefault(); addResult(connection); }} style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              <input aria-label={"Result for " + connection.label} style={{ ...styles.field, flex: "1 1 250px" }} value={resultDrafts[connection.id] || ""} onChange={event => setResultDrafts(previous => ({ ...previous, [connection.id]: event.target.value }))} placeholder="Add a result or progress note" maxLength={240}/>
+              <button type="submit" style={styles.action} disabled={!(resultDrafts[connection.id] || "").trim()}>Track result</button>
+            </form>
+            {(connection.results || []).map(result => <small key={result.id} style={{ color: "#778198" }}>{new Date(result.createdAt).toLocaleDateString()} · {result.text}</small>)}
+          </div>
           {scheduleFor === connection.id && <form onSubmit={event => addToCalendar(event, connection)} style={{ display: "flex", flexWrap: "wrap", gap: 8, width: "100%", paddingTop: 5 }}>
             <input aria-label="Calendar date" type="date" required value={scheduleDraft.date} onChange={event => setScheduleDraft(value => ({ ...value, date: event.target.value }))} style={{ ...styles.field, width: 170 }}/>
             <input aria-label="Calendar time" type="time" required value={scheduleDraft.time} onChange={event => setScheduleDraft(value => ({ ...value, time: event.target.value }))} style={{ ...styles.field, width: 140 }}/>
@@ -184,6 +195,20 @@ export default function JourneyTrail({ onCreateAchievement, onExitFullScreen }) 
         </div>)}
       </div>}
       {notice && <small role="status" style={{ color: "#52647b", paddingTop: 5 }}>{notice}</small>}
+    </section>
+
+    <section style={styles.step}>
+      <span style={styles.label}>Path</span>
+      <div style={styles.choices}>
+        {trailNames.map(name => <button key={name} type="button" aria-pressed={path === name} onClick={() => { setPath(name); setCategory(""); setConnectionDraft(""); setScheduleFor(""); }} style={{ ...styles.choice, ...(path === name ? styles.selected : {}) }}>{name}</button>)}
+      </div>
+    </section>
+
+    <section style={{ ...styles.step, borderBottom: 0 }}>
+      <span style={styles.label}>Category</span>
+      <div style={styles.choices}>
+        {journeyDestinations[path].map(name => <button key={name} type="button" aria-pressed={category === name} onClick={() => setCategory(name)} style={{ ...styles.choice, ...(category === name ? styles.selected : {}) }}>{name}</button>)}
+      </div>
     </section>
   </div>;
 }
