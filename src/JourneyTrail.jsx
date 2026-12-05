@@ -46,7 +46,7 @@ const styles = {
   save: { justifySelf: "start", border: "1px solid #cfd6e8", borderRadius: 9, background: "#f4f6fb", color: "#39496f", padding: "8px 12px", fontSize: 13, fontWeight: 500, cursor: "pointer" }
 };
 
-export default function JourneyTrail() {
+export default function JourneyTrail({ onCreateAchievement }) {
   const [trails, setTrails] = useState(loadJourneyTrails);
   const [path, setPath] = useState("Leisure");
   const [category, setCategory] = useState("");
@@ -100,6 +100,30 @@ export default function JourneyTrail() {
     }
   };
 
+  const createAchievement = connection => {
+    if (connection.achievementId) return;
+    const calendarEvent = connection.calendarEventId ? readCalendar().find(item => item.id === connection.calendarEventId) || null : null;
+    const status = readStatus();
+    const achievement = {
+      id: "achievement-" + Date.now() + "-" + Math.random(),
+      title: connection.label,
+      path,
+      category: connection.category,
+      connectionId: connection.id,
+      connection: connection.label,
+      createdAt: connection.createdAt,
+      calendarEvent,
+      sharedStatus: status?.connectionId === connection.id ? status.text : null,
+      completedAt: new Date().toISOString()
+    };
+    updateActive({
+      connections: (active.connections || []).map(item => item.id === connection.id ? { ...item, achievementId: achievement.id } : item),
+      achievements: [...(active.achievements || []), achievement]
+    });
+    onCreateAchievement?.(achievement);
+    setNotice("Achievement saved to Goals.");
+  };
+
   const shareStatus = connection => {
     saveStatus(connection.label, connection.id);
     setNotice("Your Au Messenger status was updated. You can change it in Au whenever you choose.");
@@ -146,11 +170,12 @@ export default function JourneyTrail() {
           </div>
           <button type="button" style={styles.action} onClick={() => { setScheduleFor(scheduleFor === connection.id ? "" : connection.id); setScheduleDraft({ date: "", time: "" }); }} disabled={!!connection.calendarEventId}>{connection.calendarEventId ? "Added to Calendar" : "Add to Calendar"}</button>
           <button type="button" style={styles.action} onClick={() => shareStatus(connection)}>Share as Au status</button>
+          <button type="button" style={styles.action} onClick={() => createAchievement(connection)} disabled={!!connection.achievementId}>{connection.achievementId ? "Achievement saved" : "Create achievement"}</button>
           <button type="button" aria-label={"Remove " + connection.label} onClick={() => removeConnection(connection)} style={{ border: 0, background: "transparent", color: "#818ba0", cursor: "pointer" }}>×</button>
           {scheduleFor === connection.id && <form onSubmit={event => addToCalendar(event, connection)} style={{ display: "flex", flexWrap: "wrap", gap: 8, width: "100%", paddingTop: 5 }}>
             <input aria-label="Calendar date" type="date" required value={scheduleDraft.date} onChange={event => setScheduleDraft(value => ({ ...value, date: event.target.value }))} style={{ ...styles.field, width: 170 }}/>
             <input aria-label="Calendar time" type="time" required value={scheduleDraft.time} onChange={event => setScheduleDraft(value => ({ ...value, time: event.target.value }))} style={{ ...styles.field, width: 140 }}/>
-            <button type="submit" style={styles.action}>Save to Calendar</button>
+            <button type="button" style={styles.action} onClick={() => { const fakeEvent = { preventDefault() {} }; addToCalendar(fakeEvent, connection); }}>Save to Calendar</button>
           </form>}
         </div>)}
       </div>}
