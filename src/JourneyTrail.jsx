@@ -4,6 +4,7 @@ export const trailNames = ["Leisure", "Growth", "Trajectory"];
 export const journeyStorageKey = "mountain-mail-journey-trails-preview-v1";
 export const journeyCalendarStorageKey = "mountain-mail-journey-calendar-preview-v1";
 export const auStatusStorageKey = "mountain-mail-au-status-preview-v1";
+export const auStatusOptions = ["On Adventure", "Focus", "Available", "Not Available", "Call Me"];
 export const journeyDestinations = {
   Leisure: ["Travel & Vacations", "Hobbies & Interests", "Arts & Culture", "Food & Culinary Exploration", "Friendship & Social Life", "Outdoor Adventures"],
   Growth: ["Higher Education", "Learning a Language", "Reading & Knowledge", "Financial Literacy", "Creative Development", "Communication Skills", "Personal Habits"],
@@ -33,7 +34,8 @@ const saveStatus = (text, connectionId) => {
 };
 
 const styles = {
-  shell: { display: "grid", gap: 18, maxWidth: 920, margin: "0 auto" },
+  shell: { display: "grid", maxWidth: 1280, width: "100%", margin: "0 auto" },
+  widget: { display: "grid", gap: 18, padding: "20px 24px", border: "1px solid #e3e7ef", borderRadius: 16, background: "#fff" },
   title: { margin: "2px 0 0", color: "#26324b", fontSize: 24, fontWeight: 550, letterSpacing: "-.02em" },
   titleBar: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 },
   step: { display: "grid", gap: 6, padding: "8px 0", borderBottom: "1px solid #e8ebf1" },
@@ -53,6 +55,7 @@ export default function JourneyTrail({ onCreateAchievement, onUpdateAchievement,
   const [category, setCategory] = useState("");
   const [connectionDraft, setConnectionDraft] = useState("");
   const [resultDrafts, setResultDrafts] = useState({});
+  const [statusDrafts, setStatusDrafts] = useState({});
   const [scheduleFor, setScheduleFor] = useState("");
   const [scheduleDraft, setScheduleDraft] = useState({ date: "", time: "" });
   const [notice, setNotice] = useState("");
@@ -67,6 +70,25 @@ export default function JourneyTrail({ onCreateAchievement, onUpdateAchievement,
     ...previous,
     [path]: { ...(previous[path] || freshTrail()), ...patch }
   }));
+
+  const syncAchievement = (connection, updates = {}) => {
+    if (!connection.achievementId) return;
+    const status = readStatus();
+    const achievement = {
+      id: connection.achievementId,
+      title: connection.label,
+      path: connection.path || path,
+      category: connection.category,
+      connectionId: connection.id,
+      connection: connection.label,
+      createdAt: connection.createdAt,
+      calendarEvent: connection.calendarEventId ? readCalendar().find(item => item.id === connection.calendarEventId) || null : null,
+      sharedStatus: status?.connectionId === connection.id ? status.text : null,
+      results: connection.results || [],
+      ...updates
+    };
+    onUpdateAchievement?.(achievement);
+  };
 
   const addConnection = event => {
     event.preventDefault();
@@ -97,6 +119,7 @@ export default function JourneyTrail({ onCreateAchievement, onUpdateAchievement,
     try {
       window.localStorage.setItem(journeyCalendarStorageKey, JSON.stringify([...readCalendar(), calendarEvent]));
       updateActive({ connections: (active.connections || []).map(item => item.id === connection.id ? { ...item, calendarEventId: calendarEvent.id } : item) });
+      syncAchievement({ ...connection, calendarEventId: calendarEvent.id }, { calendarEvent });
       setScheduleFor("");
       setScheduleDraft({ date: "", time: "" });
       setNotice("Added to your Calendar.");
@@ -117,6 +140,7 @@ export default function JourneyTrail({ onCreateAchievement, onUpdateAchievement,
       }]
     };
     updateActive({ connections: (active.connections || []).map(item => item.id === connection.id ? updatedConnection : item) });
+    syncAchievement(updatedConnection);
     if (connection.achievementId) onUpdateAchievement?.(updatedConnection);
     setResultDrafts(previous => ({ ...previous, [connection.id]: "" }));
     setNotice("Result saved to this connection.");
@@ -129,7 +153,7 @@ export default function JourneyTrail({ onCreateAchievement, onUpdateAchievement,
     const achievement = {
       id: "achievement-" + Date.now() + "-" + Math.random(),
       title: connection.label,
-      path,
+      path: connection.path || path,
       category: connection.category,
       connectionId: connection.id,
       connection: connection.label,
@@ -147,8 +171,10 @@ export default function JourneyTrail({ onCreateAchievement, onUpdateAchievement,
     setNotice("Achievement saved to Goals.");
   };
 
-  const shareStatus = connection => {
-    saveStatus(connection.label, connection.id);
+  const shareStatus = (connection, statusText) => {
+    if (!auStatusOptions.includes(statusText)) return;
+    saveStatus(statusText, connection.id);
+    syncAchievement(connection, { sharedStatus: statusText });
     setNotice("Your Au Messenger status was updated. You can change it in Au whenever you choose.");
   };
 
@@ -161,6 +187,7 @@ export default function JourneyTrail({ onCreateAchievement, onUpdateAchievement,
   };
 
   return <div className="content-view trail-app" style={styles.shell}>
+    <section style={styles.widget}>
     <div style={styles.titleBar}><h1 style={styles.title}>Journey</h1><button type="button" style={styles.action} onClick={onExitFullScreen}>Exit full screen</button></div>
 
     <section style={styles.step}>
@@ -177,7 +204,8 @@ export default function JourneyTrail({ onCreateAchievement, onUpdateAchievement,
             <small style={{ color: "#8992a4", fontSize: 12 }}>{connection.path || path} · {connection.category}</small>
           </div>
           <button type="button" style={styles.action} onClick={() => { setScheduleFor(scheduleFor === connection.id ? "" : connection.id); setScheduleDraft({ date: "", time: "" }); }} disabled={!!connection.calendarEventId}>{connection.calendarEventId ? "Added to Calendar" : "Add to Calendar"}</button>
-          <button type="button" style={styles.action} onClick={() => shareStatus(connection)}>Share as Au status</button>
+          <select aria-label={"Au status for " + connection.label} value={statusDrafts[connection.id] || ""} onChange={event => setStatusDrafts(previous => ({ ...previous, [connection.id]: event.target.value }))} style={{ ...styles.field, width: 155, padding: "7px 9px", fontSize: 12 }}><option value="">Choose a status</option>{auStatusOptions.map(status => <option key={status} value={status}>{status}</option>)}</select>
+          <button type="button" style={styles.action} onClick={() => shareStatus(connection, statusDrafts[connection.id])} disabled={!statusDrafts[connection.id]}>Share status</button>
           <button type="button" style={styles.action} onClick={() => createAchievement(connection)} disabled={!!connection.achievementId}>{connection.achievementId ? "Achievement saved" : "Create achievement"}</button>
           <button type="button" aria-label={"Remove " + connection.label} onClick={() => removeConnection(connection)} style={{ border: 0, background: "transparent", color: "#818ba0", cursor: "pointer" }}>×</button>
           <div style={{ width: "100%", display: "grid", gap: 8, paddingTop: 6 }}>
@@ -209,6 +237,7 @@ export default function JourneyTrail({ onCreateAchievement, onUpdateAchievement,
       <div style={styles.choices}>
         {journeyDestinations[path].map(name => <button key={name} type="button" aria-pressed={category === name} onClick={() => setCategory(name)} style={{ ...styles.choice, ...(category === name ? styles.selected : {}) }}>{name}</button>)}
       </div>
+    </section>
     </section>
   </div>;
 }
