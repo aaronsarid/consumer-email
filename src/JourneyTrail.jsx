@@ -2,20 +2,34 @@ import React, { useEffect, useState } from "react";
 
 export const trailNames = ["Leisure", "Growth", "Trajectory"];
 export const journeyStorageKey = "mountain-mail-journey-trails-preview-v1";
+export const journeyCalendarStorageKey = "mountain-mail-journey-calendar-preview-v1";
+export const auStatusStorageKey = "mountain-mail-au-status-preview-v1";
 export const journeyDestinations = {
   Leisure: ["Travel & Vacations", "Hobbies & Interests", "Arts & Culture", "Food & Culinary Exploration", "Friendship & Social Life", "Outdoor Adventures"],
   Growth: ["Higher Education", "Learning a Language", "Reading & Knowledge", "Financial Literacy", "Creative Development", "Communication Skills", "Personal Habits"],
   Trajectory: ["Career Exploration", "Career Transition", "Career Advancement", "Entrepreneurship", "Financial Independence", "Homeownership", "Long-Term Life Planning"]
 };
 
-const freshTrail = () => ({ priorities: "", goals: [], pace: "", achievements: [] });
+const freshTrail = () => ({ priorities: "", goals: [], pace: "", achievements: [], connections: [] });
 export const loadJourneyTrails = () => {
   try {
     const saved = JSON.parse(window.localStorage.getItem(journeyStorageKey) || "null");
-    return Object.fromEntries(trailNames.map(name => [name, { ...freshTrail(), ...(saved?.[name] || {}) }]));
+    return Object.fromEntries(trailNames.map(name => [name, { ...freshTrail(), ...(saved?.[name] || {}), connections: saved?.[name]?.connections || [] }]));
   } catch {
     return Object.fromEntries(trailNames.map(name => [name, freshTrail()]));
   }
+};
+const readCalendar = () => {
+  try { const value = JSON.parse(window.localStorage.getItem(journeyCalendarStorageKey) || "[]"); return Array.isArray(value) ? value : []; }
+  catch { return []; }
+};
+const readStatus = () => {
+  try { return JSON.parse(window.localStorage.getItem(auStatusStorageKey) || "null"); }
+  catch { return null; }
+};
+const saveStatus = (text, connectionId) => {
+  try { window.localStorage.setItem(auStatusStorageKey, JSON.stringify({ text, connectionId, updatedAt: new Date().toISOString() })); }
+  catch {}
 };
 
 const styles = {
@@ -26,8 +40,9 @@ const styles = {
   choices: { display: "grid", gap: 2 },
   choice: { width: "100%", border: 0, borderRadius: 7, background: "transparent", color: "#4f5b72", padding: "8px 10px", textAlign: "left", fontSize: 14, fontWeight: 400, cursor: "pointer" },
   selected: { background: "#f1f3fb", color: "#35436d" },
-  field: { width: "100%", border: "1px solid #dfe4ed", borderRadius: 10, padding: "10px 12px", background: "#fcfcfe", color: "#39445a", fontSize: 14, fontWeight: 400, outline: "none" },
-  goalRow: { display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderBottom: "1px solid #edf0f5", color: "#4a566d", fontSize: 14 },
+  field: { width: "100%", minWidth: 0, border: "1px solid #dfe4ed", borderRadius: 10, padding: "10px 12px", background: "#fcfcfe", color: "#39445a", fontSize: 14, fontWeight: 400, outline: "none" },
+  row: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, padding: "10px 0", borderBottom: "1px solid #edf0f5", color: "#4a566d", fontSize: 14 },
+  action: { border: "1px solid #d8deea", borderRadius: 8, background: "#fff", color: "#485570", padding: "7px 10px", fontSize: 12, fontWeight: 450, cursor: "pointer" },
   save: { justifySelf: "start", border: "1px solid #cfd6e8", borderRadius: 9, background: "#f4f6fb", color: "#39496f", padding: "8px 12px", fontSize: 13, fontWeight: 500, cursor: "pointer" }
 };
 
@@ -35,9 +50,10 @@ export default function JourneyTrail() {
   const [trails, setTrails] = useState(loadJourneyTrails);
   const [path, setPath] = useState("Leisure");
   const [category, setCategory] = useState("");
-  const [focus, setFocus] = useState("");
-  const [option, setOption] = useState("");
-  const [goalDraft, setGoalDraft] = useState("");
+  const [connectionDraft, setConnectionDraft] = useState("");
+  const [scheduleFor, setScheduleFor] = useState("");
+  const [scheduleDraft, setScheduleDraft] = useState({ date: "", time: "" });
+  const [notice, setNotice] = useState("");
   const active = trails[path] || freshTrail();
 
   useEffect(() => {
@@ -50,31 +66,51 @@ export default function JourneyTrail() {
     [path]: { ...(previous[path] || freshTrail()), ...patch }
   }));
 
-  const addGoal = event => {
+  const addConnection = event => {
     event.preventDefault();
-    const label = goalDraft.trim();
-    if (!category || !focus.trim() || !option.trim() || !label) return;
-    const goal = {
-      id: "goal-" + Date.now() + "-" + Math.random(),
-      label,
-      category,
-      focus: focus.trim(),
-      option: option.trim(),
-      done: false
-    };
-    updateActive({ goals: [...active.goals, goal] });
-    setGoalDraft("");
-    setFocus("");
-    setOption("");
+    const label = connectionDraft.trim();
+    if (!label || !category) return;
+    const connection = { id: "connection-" + Date.now() + "-" + Math.random(), label, category, path, createdAt: new Date().toISOString() };
+    updateActive({ connections: [...(active.connections || []), connection] });
+    setConnectionDraft("");
+    setNotice("");
   };
 
-  const removeGoal = id => updateActive({ goals: active.goals.filter(goal => goal.id !== id) });
-  const pickPath = name => {
-    setPath(name);
-    setCategory("");
-    setFocus("");
-    setOption("");
-    setGoalDraft("");
+  const addToCalendar = (event, connection) => {
+    event.preventDefault();
+    if (!scheduleDraft.date || !scheduleDraft.time) return;
+    const calendarEvent = {
+      id: "journey-event-" + Date.now() + "-" + Math.random(),
+      title: connection.label,
+      date: scheduleDraft.date,
+      time: scheduleDraft.time,
+      path,
+      category: connection.category,
+      connectionId: connection.id,
+      source: "Journey"
+    };
+    try {
+      window.localStorage.setItem(journeyCalendarStorageKey, JSON.stringify([...readCalendar(), calendarEvent]));
+      updateActive({ connections: (active.connections || []).map(item => item.id === connection.id ? { ...item, calendarEventId: calendarEvent.id } : item) });
+      setScheduleFor("");
+      setScheduleDraft({ date: "", time: "" });
+      setNotice("Added to your Calendar.");
+    } catch {
+      setNotice("Could not save this Calendar event in the preview.");
+    }
+  };
+
+  const shareStatus = connection => {
+    saveStatus(connection.label, connection.id);
+    setNotice("Your Au Messenger status was updated. You can change it in Au whenever you choose.");
+  };
+
+  const removeConnection = connection => {
+    updateActive({ connections: (active.connections || []).filter(item => item.id !== connection.id) });
+    if (connection.calendarEventId) {
+      try { window.localStorage.setItem(journeyCalendarStorageKey, JSON.stringify(readCalendar().filter(item => item.id !== connection.calendarEventId))); }
+      catch {}
+    }
   };
 
   return <div className="content-view trail-app" style={styles.shell}>
@@ -83,39 +119,42 @@ export default function JourneyTrail() {
     <section style={styles.step}>
       <span style={styles.label}>Path</span>
       <div style={styles.choices}>
-        {trailNames.map(name => <button key={name} type="button" aria-pressed={path === name} onClick={() => pickPath(name)} style={{ ...styles.choice, ...(path === name ? styles.selected : {}) }}>{name}</button>)}
+        {trailNames.map(name => <button key={name} type="button" aria-pressed={path === name} onClick={() => { setPath(name); setCategory(""); setConnectionDraft(""); setScheduleFor(""); }} style={{ ...styles.choice, ...(path === name ? styles.selected : {}) }}>{name}</button>)}
       </div>
     </section>
 
     <section style={styles.step}>
       <span style={styles.label}>Category</span>
       <div style={styles.choices}>
-        {journeyDestinations[path].map(name => <button key={name} type="button" aria-pressed={category === name} onClick={() => { setCategory(name); setFocus(""); setOption(""); }} style={{ ...styles.choice, ...(category === name ? styles.selected : {}) }}>{name}</button>)}
+        {journeyDestinations[path].map(name => <button key={name} type="button" aria-pressed={category === name} onClick={() => setCategory(name)} style={{ ...styles.choice, ...(category === name ? styles.selected : {}) }}>{name}</button>)}
       </div>
     </section>
 
-    {category && <section style={styles.step}>
-      <label style={styles.label} htmlFor="journey-focus">Focus</label>
-      <input id="journey-focus" style={styles.field} value={focus} onChange={event => { setFocus(event.target.value); setOption(""); }} />
-    </section>}
-
-    {focus.trim() && <section style={styles.step}>
-      <label style={styles.label} htmlFor="journey-option">Option</label>
-      <input id="journey-option" style={styles.field} value={option} onChange={event => setOption(event.target.value)} />
-    </section>}
-
-    {option.trim() && <section style={styles.step}>
-      <form onSubmit={addGoal} style={{ display: "grid", gap: 10 }}>
-        <label style={styles.label} htmlFor="journey-goal">Goal</label>
-        <input id="journey-goal" style={styles.field} value={goalDraft} onChange={event => setGoalDraft(event.target.value)} />
-        <button type="submit" style={styles.save} disabled={!goalDraft.trim()}>Add</button>
-      </form>
-      {active.goals.length > 0 && <div>
-        {active.goals.map(goal => <div key={goal.id} style={styles.goalRow}>
-          <span style={{ flex: 1 }}>{goal.label}</span>
-          <button type="button" aria-label={"Remove " + goal.label} onClick={() => removeGoal(goal.id)} style={{ border: 0, background: "transparent", color: "#818ba0", cursor: "pointer" }}>×</button>
+    <section style={{ ...styles.step, borderBottom: 0 }}>
+      <span style={styles.label}>Connection</span>
+      {category && <form onSubmit={addConnection} style={{ display: "grid", gap: 9, maxWidth: 520 }}>
+        <small style={{ color: "#7a8498" }}>{path} · {category}</small>
+        <input aria-label="Connection" style={styles.field} value={connectionDraft} onChange={event => setConnectionDraft(event.target.value)} placeholder="Name the person or shared activity" maxLength={120}/>
+        <button type="submit" style={styles.save} disabled={!connectionDraft.trim()}>Save to Journey</button>
+      </form>}
+      {!category && <small style={{ color: "#7a8498" }}>Choose a category to add a connection to this path.</small>}
+      {(active.connections || []).length > 0 && <div style={{ display: "grid", marginTop: 4 }}>
+        {(active.connections || []).map(connection => <div key={connection.id} style={{ ...styles.row, alignItems: "flex-start" }}>
+          <div style={{ flex: "1 1 210px", display: "grid", gap: 3 }}>
+            <span>{connection.label}</span>
+            <small style={{ color: "#8992a4", fontSize: 12 }}>{connection.category}</small>
+          </div>
+          <button type="button" style={styles.action} onClick={() => { setScheduleFor(scheduleFor === connection.id ? "" : connection.id); setScheduleDraft({ date: "", time: "" }); }} disabled={!!connection.calendarEventId}>{connection.calendarEventId ? "Added to Calendar" : "Add to Calendar"}</button>
+          <button type="button" style={styles.action} onClick={() => shareStatus(connection)}>Share as Au status</button>
+          <button type="button" aria-label={"Remove " + connection.label} onClick={() => removeConnection(connection)} style={{ border: 0, background: "transparent", color: "#818ba0", cursor: "pointer" }}>×</button>
+          {scheduleFor === connection.id && <form onSubmit={event => addToCalendar(event, connection)} style={{ display: "flex", flexWrap: "wrap", gap: 8, width: "100%", paddingTop: 5 }}>
+            <input aria-label="Calendar date" type="date" required value={scheduleDraft.date} onChange={event => setScheduleDraft(value => ({ ...value, date: event.target.value }))} style={{ ...styles.field, width: 170 }}/>
+            <input aria-label="Calendar time" type="time" required value={scheduleDraft.time} onChange={event => setScheduleDraft(value => ({ ...value, time: event.target.value }))} style={{ ...styles.field, width: 140 }}/>
+            <button type="submit" style={styles.action}>Save to Calendar</button>
+          </form>}
         </div>)}
       </div>}
-    </section>}
+      {notice && <small role="status" style={{ color: "#52647b", paddingTop: 5 }}>{notice}</small>}
+    </section>
   </div>;
 }
