@@ -162,3 +162,26 @@
 .au-trail-goal-summary span.done{background:#e7f4ee;color:#37745e;text-decoration:line-through}
 .au-trail-priority{color:#707895;font-size:10px;line-height:1.5}
 @media(max-width:680px){.au-trail-path-select{align-items:flex-start}.au-trail-path-select button{flex:1}}
+
+
+/* Journey uses the full app workspace for a clearer, larger view. */
+.layout.journey-fullscreen {
+  grid-template-columns: minmax(0, 1fr) !important;
+  max-width: none;
+  padding: 24px clamp(20px, 4vw, 60px) 74px;
+}
+.layout.journey-fullscreen .left-column,
+.layout.journey-fullscreen .right-column {
+  display: none;
+}
+.layout.journey-fullscreen .main-column {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0 auto;
+}
+.layout.journey-fullscreen .trail-app {
+  width: 100%;
+  max-width: 1280px !important;
+  margin: 0 auto;
+}
