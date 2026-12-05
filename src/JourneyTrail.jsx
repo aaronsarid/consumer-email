@@ -162,6 +162,7 @@ export default function JourneyTrail({ onCreateAchievement, onUpdateAchievement,
       createdAt: connection.createdAt,
       calendarEvent,
       sharedStatus: status?.connectionId === connection.id ? status.text : null,
+      status: connection.status || (status?.connectionId === connection.id ? status.text : null),
       results: connection.results || [],
       completedAt: new Date().toISOString()
     };
