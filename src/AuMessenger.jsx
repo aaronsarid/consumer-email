@@ -82,7 +82,7 @@ function TrailInviteModal({onClose,onNotice,journeyPaths}) {
         </div>
       </div>
       <section className="au-trail-path-summary" aria-live="polite">
-        <div><strong>{journeyPath} path</strong><small>{journeyDestinations[journeyPath].join(" · ")}</small></div>
+        <div><strong>{journeyPath} path</strong><small>{journeyDestinations[journeyPath].join(" · ")}</small><small>{pathGoals.length} active goals · pace {pathData.pace||"not set"} · {(pathData.achievements||[]).length} achievements</small></div>
         <div className="au-trail-goal-summary">{pathGoals.length?pathGoals.map((goal,index)=><span key={goal.id||index} className={goal.done?"done":""}>{index+1}. {goal.label}</span>):<span>No goals configured yet. Add goals in Journey to shape this path.</span>}</div>
         {pathData.priorities&&<small className="au-trail-priority">Priority: {pathData.priorities}</small>}
       </section>
