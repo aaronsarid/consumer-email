@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ArrowRight, CheckCircle2, Route, Sparkles, Target } from "lucide-react";
 
 export const trailNames = ["Leisure", "Growth", "Trajectory"];
@@ -15,6 +15,49 @@ const skillAreas = [
   ["Interests", "The topics and experiences a person wants to explore"],
   ["Making and creating", "Writing, design, crafts, music, home cooking, repair, gardening"]
 ];
+const needDismissalKey = "mountain-mail-journey-dismissed-needs-preview-v1";
+const needLibrary = [
+  {
+    id: "everyday-skills",
+    paths: trailNames,
+    title: "Everyday problem-solving skills",
+    detail: "Reading, numeracy, and adaptive problem-solving help people understand information and work through unfamiliar tasks.",
+    source: "OECD Survey of Adult Skills",
+    url: "https://www.oecd.org/en/about/programmes/piaac.html"
+  },
+  {
+    id: "social-connection",
+    paths: ["Leisure", "Trajectory"],
+    title: "Supportive social connection",
+    detail: "Relationships can provide support; moves, job changes, breakups, retirement, and bereavement can reshape a person’s connections.",
+    source: "World Health Organization",
+    url: "https://www.who.int/news-room/questions-and-answers/item/social-connection"
+  },
+  {
+    id: "financial-wellbeing",
+    paths: ["Growth", "Trajectory"],
+    title: "Financial well-being",
+    detail: "Useful areas include day-to-day financial control, preparing for a financial shock, progress toward goals, and choice.",
+    source: "Consumer Financial Protection Bureau",
+    url: "https://www.consumerfinance.gov/consumer-tools/educator-tools/financial-well-being-resources/"
+  },
+  {
+    id: "life-transitions",
+    paths: trailNames,
+    title: "Support through life transitions",
+    detail: "Needs can change with life stages and transitions. A person can update their priorities and pace as circumstances change.",
+    source: "WHO life-course framework",
+    url: "https://www.who.int/publications/i/item/9789240112575"
+  }
+];
+const loadDismissedNeeds = () => {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(needDismissalKey) || "{}");
+    return saved && typeof saved === "object" ? saved : {};
+  } catch {
+    return {};
+  }
+};
 const freshTrail = () => ({ priorities: "", goals: [], pace: "", achievements: [] });
 export const loadJourneyTrails = () => {
   try {
@@ -31,16 +74,25 @@ export default function JourneyTrail() {
   const [goalDraft, setGoalDraft] = useState("");
   const [achievementDraft, setAchievementDraft] = useState("");
   const [notice, setNotice] = useState("");
+  const [dismissedNeeds, setDismissedNeeds] = useState(loadDismissedNeeds);
+  const [leavingNeed, setLeavingNeed] = useState(null);
+  const needTouchStart = useRef(null);
   const active = trails[path] || freshTrail();
   const currentInterval = (active.achievements?.length || 0) + 1;
   const completedGoals = active.goals.filter(goal => goal.done).length;
   const paceValue = Number(active.pace);
+  const pathNeedCards = needLibrary.filter(item => item.paths.includes(path) && !dismissedNeeds[item.id]);
   const canComplete = active.goals.length >= 3 && active.goals.length <= 5 && completedGoals === active.goals.length && Number.isFinite(paceValue) && paceValue > 0;
 
   useEffect(() => {
     try { window.localStorage.setItem(journeyStorageKey, JSON.stringify(trails)); }
     catch { setNotice("This browser could not save the preview data."); }
   }, [trails]);
+
+  useEffect(() => {
+    try { window.localStorage.setItem(needDismissalKey, JSON.stringify(dismissedNeeds)); }
+    catch { setNotice("This browser could not save dismissed suggestions."); }
+  }, [dismissedNeeds]);
 
   const updateActive = patch => setTrails(previous => ({
     ...previous,
@@ -61,6 +113,34 @@ export default function JourneyTrail() {
   });
 
   const removeGoal = id => updateActive({ goals: active.goals.filter(goal => goal.id !== id) });
+
+  const dismissNeed = (item, status) => {
+    if (leavingNeed) return;
+    setLeavingNeed(item.id);
+    window.setTimeout(() => {
+      setDismissedNeeds(previous => ({
+        ...previous,
+        [item.id]: { status, dismissedAt: new Date().toISOString() }
+      }));
+      setLeavingNeed(null);
+      const statusText = status === "have" ? "I have it" : status === "know" ? "I know about it" : "swiped away";
+      setNotice("“" + item.title + "” marked " + statusText + " and hidden from all Journey paths.");
+    }, 420);
+  };
+
+  const handleNeedTouchStart = event => {
+    const touch = event.touches[0];
+    needTouchStart.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleNeedTouchEnd = (event, item) => {
+    const start = needTouchStart.current;
+    const touch = event.changedTouches[0];
+    needTouchStart.current = null;
+    if (start && Math.abs(touch.clientX - start.x) > 80 && Math.abs(touch.clientX - start.x) > Math.abs(touch.clientY - start.y)) {
+      dismissNeed(item, "swiped");
+    }
+  };
 
   const completeInterval = () => {
     if (!canComplete) return;
@@ -93,6 +173,7 @@ export default function JourneyTrail() {
       .trail-achievement-total{font-size:36px;font-weight:800;color:#5967c6;line-height:1}.trail-achievement-caption{margin:5px 0 14px;color:#69758d;font-size:13px}.trail-consistency{display:flex;gap:9px;align-items:center;padding:12px;border-radius:12px;background:#e8f5f1;color:#126b5f;font-weight:700;font-size:13px}.trail-history{display:grid;gap:9px;margin-top:14px}.trail-history-item{padding:12px;border-radius:12px;background:#f7f8fc;border:1px solid #e5e9f2}.trail-history-item strong{display:block;color:#293550;font-size:14px}.trail-history-item small{display:block;color:#758098;margin-top:5px}
       .trail-skills{padding:19px 20px;border-radius:18px;background:#172457;color:#fff}.trail-skills-head{display:flex;gap:10px;align-items:center;margin-bottom:13px}.trail-skills-head svg{color:#c5cbff}.trail-skills-head h2{font-size:18px;margin:0}.trail-skills-head p{font-size:12px;color:#d4daf6;margin:4px 0 0}.trail-skill-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.trail-skill{padding:10px 11px;border:1px solid #ffffff26;background:#ffffff0a;border-radius:11px}.trail-skill strong{font-size:12px;display:block;color:#fff;margin-bottom:4px}.trail-skill span{font-size:11px;line-height:1.4;color:#d9def2;display:block}
       .trail-note{padding:12px 14px;border-radius:12px;background:#f2f4fa;color:#69758d;font-size:12px;line-height:1.5}.trail-status{padding:11px 13px;border-radius:11px;background:#edf7f3;color:#176e60;font-size:13px;font-weight:600}
+      .trail-needs-grid{display:grid;gap:10px}.trail-need-card{padding:14px;border:1px solid #e0e5f0;border-radius:14px;background:#fbfcff;transition:transform .38s ease,opacity .38s ease,border-color .38s ease}.trail-need-card.leaving{transform:translateX(110px);opacity:.15;border-color:#7785d4}.trail-need-card.leaving .trail-need-copy{text-decoration:line-through;color:#8a93a6}.trail-need-title{display:block;color:#293550;font-size:15px;margin-bottom:5px}.trail-need-copy{margin:0 0 8px;color:#69758d;font-size:13px;line-height:1.5}.trail-need-source{font-size:11px;color:#5967c6;font-weight:650}.trail-need-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.trail-need-actions button{border:1px solid #dbe1f0;border-radius:9px;background:#fff;color:#3f4a64;padding:8px 10px;font-weight:650;font-size:12px}.trail-need-actions button:hover{border-color:#6878d4;background:#f1f3ff}.trail-need-hint{display:block;color:#7a8499;font-size:11px;margin-top:8px}.trail-needs-empty{padding:12px;border-radius:11px;background:#f3f5fa;color:#69758d;font-size:13px;line-height:1.5}
       @media(max-width:900px){.trail-grid{grid-template-columns:1fr}.trail-skill-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
       @media(max-width:560px){.trail-panel{padding:16px}.trail-pace{grid-template-columns:1fr 100px}.trail-input-row{align-items:stretch}.trail-input-row .trail-button{padding:10px}.trail-skill-list{grid-template-columns:1fr}.trail-paths button{flex:1;padding:10px 12px}}
     `}</style>
@@ -119,6 +200,25 @@ export default function JourneyTrail() {
           <p className="trail-subtle">What matters most on your {path} path right now? Your priorities stay with this Trail.</p>
           <label className="trail-label" htmlFor="trail-priorities">My priorities</label>
           <textarea id="trail-priorities" value={active.priorities} onChange={e => updateActive({ priorities: e.target.value })} placeholder="Write one or more priorities…" maxLength={1200}/>
+        </section>
+
+        <section className="trail-panel trail-needs-panel">
+          <h2>Needs and supports along {path}</h2>
+          <p className="trail-subtle">Research-informed suggestions you can keep, acknowledge, or swipe away. Clearing a shared suggestion hides it from every Journey path in this browser.</p>
+          <div className="trail-needs-grid">
+            {pathNeedCards.length ? pathNeedCards.map(item => <article key={item.id} className={"trail-need-card " + (leavingNeed === item.id ? "leaving" : "")} onTouchStart={handleNeedTouchStart} onTouchEnd={event => handleNeedTouchEnd(event, item)}>
+              <div>
+                <strong className="trail-need-title">{item.title}</strong>
+                <p className="trail-need-copy">{item.detail}</p>
+                <a className="trail-need-source" href={item.url} target="_blank" rel="noreferrer">Research: {item.source}</a>
+              </div>
+              <div className="trail-need-actions">
+                <button type="button" onClick={() => dismissNeed(item, "have")}>I have it</button>
+                <button type="button" onClick={() => dismissNeed(item, "know")}>I know about it</button>
+              </div>
+              <small className="trail-need-hint">Choose either response or swipe this card to hide it from all three paths.</small>
+            </article>) : <div className="trail-needs-empty">You’ve cleared the suggestions for this path. They’ll stay hidden across Leisure, Growth, and Trajectory.</div>}
+          </div>
         </section>
 
         <section className="trail-panel">
