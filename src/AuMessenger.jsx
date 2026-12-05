@@ -12,6 +12,8 @@ const seed = {
   ]
 };
 const storageKey = plan => "mountain-mail-au-demo-" + plan + "-v1";
+const auStatusKey = "mountain-mail-au-status-preview-v1";
+const readAuStatus = () => { try { return JSON.parse(localStorage.getItem(auStatusKey) || "null")?.text || ""; } catch { return ""; } };
 const trailRoutes = {
   Leisure: {d:"M52 355C130 320 143 255 226 264S321 337 401 280 477 194 564 219 655 262 747 148", checkpoints:[[64,81],[28,60],[50,64],[70,51],[93,34]]},
   Growth: {d:"M45 365C100 320 127 340 175 289S228 235 279 248 341 275 390 218 443 154 495 174 565 215 607 152 677 112 750 62", checkpoints:[[6,83],[22,66],[35,57],[49,43],[62,45]]},
@@ -112,10 +114,21 @@ export default function AuMessenger({plan="personal"}) {
   const [notice,setNotice] = useState("");
   const [trailOpen,setTrailOpen] = useState(false);
   const [journeyPaths,setJourneyPaths] = useState(loadJourneyTrails);
+  const [userStatus,setUserStatus] = useState(readAuStatus);
+  const [statusDraft,setStatusDraft] = useState(readAuStatus);
+  const [editingStatus,setEditingStatus] = useState(false);
   const conversations = mode === "business" ? business : personal;
   const setConversations = mode === "business" ? setBusiness : setPersonal;
   useEffect(()=>{try{localStorage.setItem(storageKey("personal"),JSON.stringify(personal))}catch{}},[personal]);
   useEffect(()=>{try{localStorage.setItem(storageKey("business"),JSON.stringify(business))}catch{}},[business]);
+  function saveAuStatus(event) {
+    event.preventDefault();
+    const text = statusDraft.trim().slice(0, 120);
+    try { localStorage.setItem(auStatusKey, JSON.stringify({ text, updatedAt: new Date().toISOString() })); } catch {}
+    setUserStatus(text);
+    setStatusDraft(text);
+    setEditingStatus(false);
+  }
   const active = conversations.find(c => c.id === activeId) || conversations[0];
   const visible = useMemo(()=>conversations.filter(c=>(filter==="all"||filter===c.kind)&&c.name.toLowerCase().includes(query.toLowerCase())),[conversations,filter,query]);
   function send(e) {
@@ -140,6 +153,11 @@ export default function AuMessenger({plan="personal"}) {
   return <div className="au-screen">
     <div className="section-intro"><p className="eyebrow">{mode==="business"?"TEAM COMMUNICATIONS":"FRIENDS & FAMILY"}</p><h1>Au Messenger</h1><p className="muted">{mode==="business"?"Direct messages and group chats for your team, using the same familiar Mountain Mail experience.":"Direct and group messages with your approved friends and family."}</p></div>
     <div className="au-demo-banner"><ShieldCheck size={17}/><span>Development preview: conversations are stored only in this browser. No other person can receive these messages.</span></div>
+    {mode==="personal"&&<section className="panel" aria-label="Au Messenger status" style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:14,flexWrap:"wrap",padding:"14px 16px"}}>
+      <div style={{minWidth:180,flex:1}}><small style={{color:"#727d93"}}>Your status</small>{editingStatus?<form onSubmit={saveAuStatus} style={{display:"flex",gap:8,marginTop:6}}><input aria-label="Your Au Messenger status" value={statusDraft} onChange={event=>setStatusDraft(event.target.value)} maxLength={120} placeholder="Write a short status" style={{flex:1,minWidth:0}}/><button className="secondary-button" type="submit">Save</button></form>:<p style={{margin:"5px 0 0",color:"#4f5b72"}}>{userStatus||"No status set"}</p>}</div>
+      {!editingStatus&&<button className="secondary-button" type="button" onClick={()=>{setStatusDraft(userStatus);setEditingStatus(true)}}>{userStatus?"Change status":"Set status"}</button>}
+      {editingStatus&&<button className="secondary-button" type="button" onClick={()=>{setStatusDraft(userStatus);setEditingStatus(false)}}>Cancel</button>}
+    </section>}
     <div className="au-workspace">
       <div className="au-sidebar">
         <div className="au-sidebar-head"><h2>Conversations</h2><button aria-label="Create conversation" title="Create a demo conversation" onClick={()=>setNewChat(true)}><Plus size={18}/></button></div>
