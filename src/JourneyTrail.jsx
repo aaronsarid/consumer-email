@@ -78,12 +78,15 @@ export default function JourneyTrail({ onCreateAchievement }) {
 
   const addToCalendar = (event, connection) => {
     event.preventDefault();
-    if (!scheduleDraft.date || !scheduleDraft.time) return;
+    const form = event.currentTarget?.closest?.("form");
+    const date = form?.querySelector('input[type="date"]')?.value || scheduleDraft.date;
+    const time = form?.querySelector('input[type="time"]')?.value || scheduleDraft.time;
+    if (!date || !time) { setNotice("Choose a date and time."); return; }
     const calendarEvent = {
       id: "journey-event-" + Date.now() + "-" + Math.random(),
       title: connection.label,
-      date: scheduleDraft.date,
-      time: scheduleDraft.time,
+      date,
+      time,
       path,
       category: connection.category,
       connectionId: connection.id,
@@ -175,7 +178,7 @@ export default function JourneyTrail({ onCreateAchievement }) {
           {scheduleFor === connection.id && <form onSubmit={event => addToCalendar(event, connection)} style={{ display: "flex", flexWrap: "wrap", gap: 8, width: "100%", paddingTop: 5 }}>
             <input aria-label="Calendar date" type="date" required value={scheduleDraft.date} onChange={event => setScheduleDraft(value => ({ ...value, date: event.target.value }))} style={{ ...styles.field, width: 170 }}/>
             <input aria-label="Calendar time" type="time" required value={scheduleDraft.time} onChange={event => setScheduleDraft(value => ({ ...value, time: event.target.value }))} style={{ ...styles.field, width: 140 }}/>
-            <button type="button" style={styles.action} onClick={() => { const fakeEvent = { preventDefault() {} }; addToCalendar(fakeEvent, connection); }}>Save to Calendar</button>
+            <button type="button" style={styles.action} onClick={event => addToCalendar(event, connection)}>Save to Calendar</button>
           </form>}
         </div>)}
       </div>}
