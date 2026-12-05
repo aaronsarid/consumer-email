@@ -125,7 +125,7 @@ export default function AuMessenger({plan="personal"}) {
     event.preventDefault();
     const text = statusDraft;
     if (!auStatusOptions.includes(text)) return;
-    try { localStorage.setItem(auStatusKey, JSON.stringify({ text, updatedAt: new Date().toISOString() })); } catch {}
+    try { const previous = JSON.parse(localStorage.getItem(auStatusKey) || "null"); localStorage.setItem(auStatusKey, JSON.stringify({ text, connectionId: previous?.connectionId || null, updatedAt: new Date().toISOString() })); } catch {}
     setUserStatus(text);
     setStatusDraft(text);
     setEditingStatus(false);
