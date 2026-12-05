@@ -60,6 +60,7 @@ export default function JourneyTrail({ onCreateAchievement, onUpdateAchievement,
   const [scheduleDraft, setScheduleDraft] = useState({ date: "", time: "" });
   const [notice, setNotice] = useState("");
   const active = trails[path] || freshTrail();
+  const currentAuStatus = readStatus();
 
   useEffect(() => {
     try { window.localStorage.setItem(journeyStorageKey, JSON.stringify(trails)); }
@@ -84,6 +85,7 @@ export default function JourneyTrail({ onCreateAchievement, onUpdateAchievement,
       createdAt: connection.createdAt,
       calendarEvent: connection.calendarEventId ? readCalendar().find(item => item.id === connection.calendarEventId) || null : null,
       sharedStatus: status?.connectionId === connection.id ? status.text : null,
+      status: connection.status || (status?.connectionId === connection.id ? status.text : null),
       results: connection.results || [],
       ...updates
     };
@@ -174,7 +176,10 @@ export default function JourneyTrail({ onCreateAchievement, onUpdateAchievement,
   const shareStatus = (connection, statusText) => {
     if (!auStatusOptions.includes(statusText)) return;
     saveStatus(statusText, connection.id);
-    syncAchievement(connection, { sharedStatus: statusText });
+    const updatedConnection = { ...connection, status: statusText };
+    updateActive({ connections: (active.connections || []).map(item => item.id === connection.id ? updatedConnection : item) });
+    setStatusDrafts(previous => ({ ...previous, [connection.id]: statusText }));
+    syncAchievement(updatedConnection, { status: statusText, sharedStatus: statusText });
     setNotice("Your Au Messenger status was updated. You can change it in Au whenever you choose.");
   };
 
@@ -204,7 +209,7 @@ export default function JourneyTrail({ onCreateAchievement, onUpdateAchievement,
             <small style={{ color: "#8992a4", fontSize: 12 }}>{connection.path || path} · {connection.category}</small>
           </div>
           <button type="button" style={styles.action} onClick={() => { setScheduleFor(scheduleFor === connection.id ? "" : connection.id); setScheduleDraft({ date: "", time: "" }); }} disabled={!!connection.calendarEventId}>{connection.calendarEventId ? "Added to Calendar" : "Add to Calendar"}</button>
-          <select aria-label={"Au status for " + connection.label} value={statusDrafts[connection.id] || ""} onChange={event => setStatusDrafts(previous => ({ ...previous, [connection.id]: event.target.value }))} style={{ ...styles.field, width: 155, padding: "7px 9px", fontSize: 12 }}><option value="">Choose a status</option>{auStatusOptions.map(status => <option key={status} value={status}>{status}</option>)}</select>
+          <select aria-label={"Au status for " + connection.label} value={statusDrafts[connection.id] ?? (currentAuStatus?.connectionId === connection.id ? currentAuStatus.text : connection.status || "")} onChange={event => setStatusDrafts(previous => ({ ...previous, [connection.id]: event.target.value }))} style={{ ...styles.field, width: 155, padding: "7px 9px", fontSize: 12 }}><option value="">Choose a status</option>{auStatusOptions.map(status => <option key={status} value={status}>{status}</option>)}</select>
           <button type="button" style={styles.action} onClick={() => shareStatus(connection, statusDrafts[connection.id])} disabled={!statusDrafts[connection.id]}>Share status</button>
           <button type="button" style={styles.action} onClick={() => createAchievement(connection)} disabled={!!connection.achievementId}>{connection.achievementId ? "Achievement saved" : "Create achievement"}</button>
           <button type="button" aria-label={"Remove " + connection.label} onClick={() => removeConnection(connection)} style={{ border: 0, background: "transparent", color: "#818ba0", cursor: "pointer" }}>×</button>
