@@ -35,6 +35,7 @@ const saveStatus = (text, connectionId) => {
 const styles = {
   shell: { display: "grid", gap: 18, maxWidth: 920, margin: "0 auto" },
   title: { margin: "2px 0 0", color: "#26324b", fontSize: 24, fontWeight: 550, letterSpacing: "-.02em" },
+  titleBar: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 },
   step: { display: "grid", gap: 6, padding: "8px 0", borderBottom: "1px solid #e8ebf1" },
   label: { color: "#536078", fontSize: 13, fontWeight: 550, letterSpacing: ".01em" },
   choices: { display: "grid", gap: 2 },
@@ -46,7 +47,7 @@ const styles = {
   save: { justifySelf: "start", border: "1px solid #cfd6e8", borderRadius: 9, background: "#f4f6fb", color: "#39496f", padding: "8px 12px", fontSize: 13, fontWeight: 500, cursor: "pointer" }
 };
 
-export default function JourneyTrail({ onCreateAchievement }) {
+export default function JourneyTrail({ onCreateAchievement, onExitFullScreen }) {
   const [trails, setTrails] = useState(loadJourneyTrails);
   const [path, setPath] = useState("Leisure");
   const [category, setCategory] = useState("");
@@ -141,7 +142,7 @@ export default function JourneyTrail({ onCreateAchievement }) {
   };
 
   return <div className="content-view trail-app" style={styles.shell}>
-    <h1 style={styles.title}>Journey</h1>
+    <div style={styles.titleBar}><h1 style={styles.title}>Journey</h1><button type="button" style={styles.action} onClick={onExitFullScreen}>Exit full screen</button></div>
 
     <section style={styles.step}>
       <span style={styles.label}>Path</span>
