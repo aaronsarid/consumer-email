@@ -49,7 +49,7 @@ const styles = {
   save: { justifySelf: "start", border: "1px solid #cfd6e8", borderRadius: 9, background: "#f4f6fb", color: "#39496f", padding: "8px 12px", fontSize: 13, fontWeight: 500, cursor: "pointer" }
 };
 
-export default function JourneyTrail({ onCreateAchievement, onUpdateAchievement, onExitFullScreen }) {
+export default function JourneyTrail({ onCreateAchievement, onUpdateAchievement, onExitFullScreen, onOpenExercise }) {
   const [trails, setTrails] = useState(loadJourneyTrails);
   const [path, setPath] = useState("Leisure");
   const [category, setCategory] = useState("");
@@ -71,6 +71,27 @@ export default function JourneyTrail({ onCreateAchievement, onUpdateAchievement,
     ...previous,
     [path]: { ...(previous[path] || freshTrail()), ...patch }
   }));
+
+  const sendToExercise = connection => {
+    const include = !connection.exerciseIncluded;
+    const updatedConnection = {
+      ...connection,
+      exerciseIncluded: include,
+      exerciseAddedAt: include ? new Date().toISOString() : null
+    };
+    const nextTrails = {
+      ...trails,
+      [path]: {
+        ...active,
+        connections: (active.connections || []).map(item => item.id === connection.id ? updatedConnection : item)
+      }
+    };
+    setTrails(nextTrails);
+    try { window.localStorage.setItem(journeyStorageKey, JSON.stringify(nextTrails)); }
+    catch {}
+    setNotice(include ? "Sent this connection and its tracked results to Exercise." : "Removed this connection from Exercise.");
+    if (include) onOpenExercise?.();
+  };
 
   const syncAchievement = (connection, updates = {}) => {
     if (!connection.achievementId) return;
@@ -209,6 +230,7 @@ export default function JourneyTrail({ onCreateAchievement, onUpdateAchievement,
             <span>{connection.label}</span>
             <small style={{ color: "#8992a4", fontSize: 12 }}>{connection.path || path} · {connection.category}</small>
           </div>
+          <button type="button" style={styles.action} onClick={() => sendToExercise(connection)}>{connection.exerciseIncluded ? "In Exercise · Remove" : "Send to Exercise"}</button>
           <button type="button" style={styles.action} onClick={() => { setScheduleFor(scheduleFor === connection.id ? "" : connection.id); setScheduleDraft({ date: "", time: "" }); }} disabled={!!connection.calendarEventId}>{connection.calendarEventId ? "Added to Calendar" : "Add to Calendar"}</button>
           <select aria-label={"Au status for " + connection.label} value={statusDrafts[connection.id] ?? (currentAuStatus?.connectionId === connection.id ? currentAuStatus.text : connection.status || "")} onChange={event => setStatusDrafts(previous => ({ ...previous, [connection.id]: event.target.value }))} style={{ ...styles.field, width: 155, padding: "7px 9px", fontSize: 12 }}><option value="">Choose a status</option>{auStatusOptions.map(status => <option key={status} value={status}>{status}</option>)}</select>
           <button type="button" style={styles.action} onClick={() => shareStatus(connection, statusDrafts[connection.id])} disabled={!statusDrafts[connection.id]}>Share status</button>
