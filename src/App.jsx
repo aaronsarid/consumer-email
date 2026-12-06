@@ -89,7 +89,16 @@ export default function App(){
  const [signupConfirm,setSignupConfirm]=useState("");
  const [signupError,setSignupError]=useState("");
  const [signupBusy,setSignupBusy]=useState(false);
- useEffect(()=>{\n  if(!mountainMailSupabase)return;\n  mountainMailSupabase.auth.getSession().then(({data})=>{if(data?.session){setAuthSession(data.session);setPage("Inbox");}});\n  const {data:{subscription}}=mountainMailSupabase.auth.onAuthStateChange((_event,session)=>{\n   setAuthSession(session);\n   if(session){setAuthPreview(false);setPage("Inbox");setPreviewPlan("personal");}\n   else if(_event==="SIGNED_OUT")setPage("Landing");\n  });\n  return ()=>subscription.unsubscribe();\n },[]);\n const unread=messages.filter(m=>m.unread).length;
+ useEffect(()=>{
+  if(!mountainMailSupabase)return;
+  mountainMailSupabase.auth.getSession().then(({data})=>{if(data?.session){setAuthSession(data.session);setPage("Inbox");}});
+  const {data:{subscription}}=mountainMailSupabase.auth.onAuthStateChange((_event,session)=>{
+   setAuthSession(session);
+   if(session){setAuthPreview(false);setPage("Inbox");setPreviewPlan("personal");}
+   else if(_event==="SIGNED_OUT")setPage("Landing");
+  });
+  return ()=>subscription.unsubscribe();
+ },[]);\n const unread=messages.filter(m=>m.unread).length;
  const favorites=messages.filter(m=>m.favorite);
  const filtered=useMemo(()=>messages.filter(m=>(mailTab==="Favorites"?m.favorite:mailTab==="Unread"?m.unread:true)&&[m.from,m.subject,m.preview,m.body].join(" ").toLowerCase().includes(search.toLowerCase())),[messages,mailTab,search]);
  const save=(next,goalNext=goals)=>{setMessages(next);try{localStorage.setItem(storageKey,JSON.stringify({messages:next,goals:goalNext}))}catch{}};
