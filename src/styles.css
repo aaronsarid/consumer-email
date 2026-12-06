@@ -185,3 +185,42 @@
   max-width: 1280px !important;
   margin: 0 auto;
 }
+
+/* Shared display styles: keep the original Mountain Mail and Mesa palettes and add a monochrome option. */
+.shell.theme-mesa{background:#eef1f5;color:#162033}
+.shell.theme-mesa .topbar{background:#163a70;color:#fff;box-shadow:0 5px 20px #163a7022}
+.shell.theme-mesa .panel,.shell.theme-mesa .mail-view,.shell.theme-mesa .calendar-page,.shell.theme-mesa .content-view{border-color:#d8dee8}
+.shell.theme-mesa .panel-title h3,.shell.theme-mesa .mail-heading h1,.shell.theme-mesa .section-intro h1,.shell.theme-mesa .email-details strong{color:#163a70}
+.shell.theme-mesa .primary-button,.shell.theme-mesa .secondary-button{background:#163a70;color:#fff}
+.shell.theme-mesa .mail-tabs button.on{color:#163a70;border-bottom-color:#163a70}
+.shell.theme-mesa .landing-root{background:#eef1f5}
+.shell.theme-mesa .landing-nav{background:#163a70;color:#fff}
+.shell.theme-mesa .landing-hero{background:#f8fafc}
+.shell.theme-mesa .landing-hero-copy h1,.shell.theme-mesa .landing-hero-copy h2{color:#163a70}
+.shell.theme-mesa .landing-appearance select{border-color:#d8dee8}
+.landing-appearance{display:flex;align-items:center;gap:7px;color:inherit;font-size:12px;font-weight:700;white-space:nowrap}
+.landing-appearance select{max-width:150px;border:1px solid #ffffff77;border-radius:7px;padding:7px 9px;background:#ffffff22;color:inherit}
+.landing-appearance option{background:#fff;color:#111}
+.appearance-settings{display:flex;flex-direction:column;gap:16px}
+.appearance-options{display:grid;gap:10px;max-width:620px;margin-bottom:8px}
+.appearance-option{display:flex;align-items:center;gap:13px;width:100%;padding:14px 16px;border:1px solid #e0e3ec;border-radius:10px;background:#fff;color:#252b3e;text-align:left}
+.appearance-option.selected{border-color:#6b59cb;box-shadow:0 0 0 2px #6b59cb20}
+.appearance-option>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:4px}
+.appearance-option small{font-size:12px;color:#72788b}
+.appearance-swatch{width:36px;height:36px;border:1px solid #d8d8d8;border-radius:8px;background:linear-gradient(135deg,#263e91,#7658c5)}
+.appearance-swatch.mesa{background:linear-gradient(135deg,#163a70 50%,#eef1f5 50%)}
+.shell.theme-mesa .appearance-option.selected{border-color:#163a70;box-shadow:0 0 0 2px #163a7020}
+@media(max-width:760px){.landing-appearance{display:none}.appearance-option{padding:12px}}
+
+
+/* Mountain Mail palette based on the first approved reference. */
+.shell.theme-palette{background:#f0f1f7;color:#18345f}
+.shell.theme-palette .topbar{background:linear-gradient(90deg,#183b70 0%,#183b70 51%,#536f9b 51%,#536f9b 100%);box-shadow:none}
+.shell.theme-palette .panel,.shell.theme-palette .right-column .panel,.shell.theme-palette .left-column .panel{background:#f6f3ff;border:1px solid #c7b5ff;box-shadow:none}
+.shell.theme-palette .mail-view,.shell.theme-palette .calendar-page,.shell.theme-palette .content-view{background:#fff;border:1px solid #e1def0;box-shadow:none}
+.shell.theme-palette .welcome{background:linear-gradient(120deg,#285bb3 0%,#4b36b8 100%);box-shadow:none}
+.shell.theme-palette .primary-button{background:#193e73;border-color:#193e73}
+.shell.theme-palette .appearance-option{color:#263c68}
+.appearance-swatch.palette{background:linear-gradient(135deg,#183b70 0 25%,#536f9b 25% 47%,#4b36b8 47% 72%,#c7b5ff 72%)}
+.appearance-swatch.standard{background:linear-gradient(135deg,#123fbd 0%,#4f27c7 58%,#7852d0 100%)}
+.appearance-option[href]{display:flex;text-decoration:none}
