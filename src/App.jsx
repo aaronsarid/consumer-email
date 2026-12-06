@@ -98,7 +98,8 @@ export default function App(){
    else if(_event==="SIGNED_OUT")setPage("Landing");
   });
   return ()=>subscription.unsubscribe();
- },[]);\n const unread=messages.filter(m=>m.unread).length;
+ },[]);
+ const unread=messages.filter(m=>m.unread).length;
  const favorites=messages.filter(m=>m.favorite);
  const filtered=useMemo(()=>messages.filter(m=>(mailTab==="Favorites"?m.favorite:mailTab==="Unread"?m.unread:true)&&[m.from,m.subject,m.preview,m.body].join(" ").toLowerCase().includes(search.toLowerCase())),[messages,mailTab,search]);
  const save=(next,goalNext=goals)=>{setMessages(next);try{localStorage.setItem(storageKey,JSON.stringify({messages:next,goals:goalNext}))}catch{}};
