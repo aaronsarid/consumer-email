@@ -243,3 +243,32 @@
 .shell.theme-mono .appearance-option.selected{border-color:#111;box-shadow:0 0 0 2px #1111}
 .shell.theme-mesa .appearance-option.selected{border-color:#163a70;box-shadow:0 0 0 2px #163a7020}
 @media(max-width:760px){.landing-appearance{display:none}.appearance-option{padding:12px}}
+
+/* Finish the high-contrast monochrome skin across the entry screen and inbox. */
+.shell.theme-mono .landing-navlinks button,.shell.theme-mono .landing-navlinks button:first-child{color:#111;border-bottom-color:#111}
+.shell.theme-mono .landing-navlinks button:hover,.shell.theme-mono .landing-mesa:hover{color:#111}
+.shell.theme-mono .outline-button,.shell.theme-mono .light-button{color:#111;border-color:#111}
+.shell.theme-mono .light-button{background:#fff}
+.shell.theme-mono .landing-hero-copy h1,.shell.theme-mono .landing-hero-copy h1 span,.shell.theme-mono .landing-hero-copy h1 em,.shell.theme-mono .landing-hero-copy h2{color:#111}
+.shell.theme-mono .preview-link,.shell.theme-mono .landing-feature strong{color:#111}
+.shell.theme-mono .landing-feature p,.shell.theme-mono .landing-footnote{color:#555}
+.shell.theme-mono .landing-feature{border-color:#ddd}
+.shell.theme-mono .landing-feature svg,.shell.theme-mono .brand-mountain,.shell.theme-mono .brand-flag{color:#111}
+.shell.theme-mono .brand b,.shell.theme-mono .wordmark,.shell.theme-mono .header-greeting strong{color:#111}
+.shell.theme-mono .header-greeting small{color:#555}
+.shell.theme-mono .demo-pill{background:#eee;color:#111}
+.shell.theme-mono .welcome{background:#111;color:#fff;box-shadow:none}
+.shell.theme-mono .welcome .eyebrow{color:#ddd}
+.shell.theme-mono .welcome .primary-button{background:#fff;color:#111}
+.shell.theme-mono .email-row svg,.shell.theme-mono .mail-view svg{filter:grayscale(1)}
+.shell.theme-mono .mail-view .eyebrow{color:#555}
+.shell.theme-mono .mail-view .unread-marker.active{background:#111;border-color:#111}
+.shell.theme-mono .mail-view .email-actions{color:#444}
+.shell.theme-mono .mail-view .message-date{color:#555}
+.shell.theme-mono .side-tools button,.shell.theme-mono .main-nav button{color:#222}
+.shell.theme-mono .side-tools button.active,.shell.theme-mono .main-nav button.active{background:#eee;color:#111}
+.shell.theme-mono .side-tools button:hover,.shell.theme-mono .main-nav button:hover{background:#f1f1f1;color:#111}
+.shell.theme-mono .side-tools svg,.shell.theme-mono .main-nav svg{filter:grayscale(1)}
+.shell.theme-mono .landing-plan-teaser,.shell.theme-mono .landing-subbrand{color:#333}
+.shell.theme-mono .landing-appearance select{background:#fff;color:#111;border-color:#111}
+.shell.theme-mono .landing-appearance{color:#111}
