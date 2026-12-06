@@ -185,3 +185,61 @@
   max-width: 1280px !important;
   margin: 0 auto;
 }
+
+/* Shared display styles: keep the original Mountain Mail and Mesa palettes and add a monochrome option. */
+.shell.theme-mesa{background:#eef1f5;color:#162033}
+.shell.theme-mesa .topbar{background:#163a70;color:#fff;box-shadow:0 5px 20px #163a7022}
+.shell.theme-mesa .panel,.shell.theme-mesa .mail-view,.shell.theme-mesa .calendar-page,.shell.theme-mesa .content-view{border-color:#d8dee8}
+.shell.theme-mesa .panel-title h3,.shell.theme-mesa .mail-heading h1,.shell.theme-mesa .section-intro h1,.shell.theme-mesa .email-details strong{color:#163a70}
+.shell.theme-mesa .primary-button,.shell.theme-mesa .secondary-button{background:#163a70;color:#fff}
+.shell.theme-mesa .mail-tabs button.on{color:#163a70;border-bottom-color:#163a70}
+.shell.theme-mesa .landing-root{background:#eef1f5}
+.shell.theme-mesa .landing-nav{background:#163a70;color:#fff}
+.shell.theme-mesa .landing-hero{background:#f8fafc}
+.shell.theme-mesa .landing-hero-copy h1,.shell.theme-mesa .landing-hero-copy h2{color:#163a70}
+.shell.theme-mesa .landing-appearance select{border-color:#d8dee8}
+.shell.theme-mono{background:#f4f4f4;color:#111}
+.shell.theme-mono .topbar{background:#fff;color:#111;border-bottom:1px solid #d7d7d7;box-shadow:none}
+.shell.theme-mono .mesa-mark{color:#111}
+.shell.theme-mono .panel,.shell.theme-mono .mail-view,.shell.theme-mono .calendar-page,.shell.theme-mono .content-view{background:#fff;color:#111;border:1px solid #d8d8d8;box-shadow:none}
+.shell.theme-mono .panel-title h3,.shell.theme-mono .mail-heading h1,.shell.theme-mono .section-intro h1,.shell.theme-mono .modal h2,.shell.theme-mono .email-details strong{color:#111}
+.shell.theme-mono .muted,.shell.theme-mono .email-from,.shell.theme-mono .email-preview{color:#666}
+.shell.theme-mono .primary-button,.shell.theme-mono .secondary-button{background:#111;color:#fff;border:1px solid #111}
+.shell.theme-mono .secondary-button{background:#fff;color:#111}
+.shell.theme-mono .mail-tabs{border-color:#ddd}
+.shell.theme-mono .mail-tabs button{color:#555}
+.shell.theme-mono .mail-tabs button.on{color:#111;border-bottom-color:#111}
+.shell.theme-mono .mail-search,.shell.theme-mono .calendar-card,.shell.theme-mono .message-list{border-color:#ddd}
+.shell.theme-mono .email-row{border-color:#ddd}
+.shell.theme-mono .email-row:hover,.shell.theme-mono .email-row.is-unread{background:#f6f6f6}
+.shell.theme-mono .disclaimer,.shell.theme-mono .notice,.shell.theme-mono .calendar-note{background:#f4f4f4;color:#444;border-color:#ddd}
+.shell.theme-mono .landing-root{background:#f1f1f1}
+.shell.theme-mono .landing-nav{background:#fff;color:#111;border-bottom:1px solid #ddd}
+.shell.theme-mono .landing-nav button,.shell.theme-mono .landing-mesa,.shell.theme-mono .landing-navlinks button{color:#111}
+.shell.theme-mono .landing-hero{background:#f5f5f5}
+.shell.theme-mono .landing-hero-copy h1,.shell.theme-mono .landing-hero-copy h2,.shell.theme-mono .landing-description,.shell.theme-mono .landing-subbrand{color:#111}
+.shell.theme-mono .landing-plan-teaser span{background:#eee;color:#111}
+.shell.theme-mono .landing-bottom-wave{display:none}
+.shell.theme-mono .landing-feature{background:#fff;border-color:#ddd}
+.shell.theme-mono .landing-feature svg{color:#111}
+.shell.theme-mono .landing-footnote{color:#555}
+.shell.theme-mono .modal-overlay{background:#0008}
+.shell.theme-mono .modal{background:#fff;color:#111;border:1px solid #ddd;box-shadow:0 18px 50px #0002}
+.shell.theme-mono .plan-choice,.shell.theme-mono .sponsor-disclosure{background:#fff;border-color:#ccc;color:#111}
+.shell.theme-mono .plan-choice.chosen{border-color:#111}
+.shell.theme-mono .age-warning{color:#111;background:#f3f3f3;border-color:#ccc}
+.landing-appearance{display:flex;align-items:center;gap:7px;color:inherit;font-size:12px;font-weight:700;white-space:nowrap}
+.landing-appearance select{max-width:150px;border:1px solid #ffffff77;border-radius:7px;padding:7px 9px;background:#ffffff22;color:inherit}
+.landing-appearance option{background:#fff;color:#111}
+.appearance-settings{display:flex;flex-direction:column;gap:16px}
+.appearance-options{display:grid;gap:10px;max-width:620px;margin-bottom:8px}
+.appearance-option{display:flex;align-items:center;gap:13px;width:100%;padding:14px 16px;border:1px solid #e0e3ec;border-radius:10px;background:#fff;color:#252b3e;text-align:left}
+.appearance-option.selected{border-color:#6b59cb;box-shadow:0 0 0 2px #6b59cb20}
+.appearance-option>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:4px}
+.appearance-option small{font-size:12px;color:#72788b}
+.appearance-swatch{width:36px;height:36px;border:1px solid #d8d8d8;border-radius:8px;background:linear-gradient(135deg,#263e91,#7658c5)}
+.appearance-swatch.mesa{background:linear-gradient(135deg,#163a70 50%,#eef1f5 50%)}
+.appearance-swatch.mono{background:linear-gradient(135deg,#111 50%,#fff 50%)}
+.shell.theme-mono .appearance-option.selected{border-color:#111;box-shadow:0 0 0 2px #1111}
+.shell.theme-mesa .appearance-option.selected{border-color:#163a70;box-shadow:0 0 0 2px #163a7020}
+@media(max-width:760px){.landing-appearance{display:none}.appearance-option{padding:12px}}
