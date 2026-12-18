@@ -120,8 +120,3 @@
 .sponsor-consent small{font-size:11px;color:#8a8faa;display:block;line-height:1.6;margin-top:5px}
 @media(max-width:520px){.interest-chip-grid{grid-template-columns:1fr}}
 
-/* Consumer Internet search: user-initiated, not an advertising request */
-.consumer-search{display:flex;align-items:center;gap:12px;margin:22px 0 8px;padding:10px 12px;background:#f9f8ff;border:1px solid #dddaf3;border-radius:13px;color:#746ac2}
-.consumer-search input{flex:1;min-width:0;background:transparent;border:0;outline:0;font-size:14px;color:#3e4172}
-.consumer-search .primary-button{flex-shrink:0}
-@media(max-width:520px){.consumer-search{gap:6px;padding:8px}.consumer-search .primary-button{padding:10px;font-size:12px}}
